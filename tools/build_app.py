@@ -195,83 +195,216 @@ if n != 3:
     sys.exit("expected 3 guide button samples, found %d" % n)
 
 
-# ---------------- v1.27: one Station menu. The Station button opens the same menu on both pages ----------------
-GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'
-CSS127 = """
-/* v1.27: the Station menu (five destinations, each with what it answers and its status) and the Menu button that returns to it */
-#pop.mn .pwb{padding-top:14px}
-.mnl{display:flex;flex-direction:column;gap:10px}
-.mnr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-family:inherit;color:var(--tx);background:#0b1017;border:1px solid var(--line);border-radius:14px;padding:15px 12px 15px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
-.mnr:hover{background:#131c29;border-color:#2c3b50}.mnr:active{background:#16202e}
-.mnr:focus-visible{outline:2px solid #f4b942;outline-offset:2px}
-.mnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.mnt b{font-size:18px;font-weight:800;letter-spacing:-.2px}
-.mnt>span{color:var(--mut);font-size:14px;line-height:1.35}
-.mns{flex:none;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;max-width:40%;font-size:14px;font-weight:650;color:var(--tx);text-align:right}
-.mns:empty{display:none}
-.mns .dot{width:11px;height:11px}
-.mns .dot.y{background:#f4b942}
-.mnr>svg{flex:none;width:18px;height:18px;color:#f4b942}
-@media(max-width:640px){.mnr{flex-wrap:wrap;gap:8px 10px;padding:13px 10px 13px 14px}.mnt{flex:1 1 calc(100% - 30px)}.mnt b{font-size:17px}.mnr>svg{order:2}.mns{order:3;flex:1 1 100%;max-width:none;justify-content:flex-start;text-align:left;font-size:13.5px}}
-#pmenu{justify-self:end;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 12px;font-size:15px}
-#pmenu[hidden]{display:none}
-#pmenu svg{width:16px;height:16px;color:#f4b942}
-@media(max-width:760px){#pop.bt .pwh{grid-template-columns:minmax(0,1fr) auto}#pop.bt .pwh>div:first-child{grid-column:1/-1}}
+
+# ---------------- v1.28: regrouped by question. Five tabs, each answering one thing; nothing is listed twice ----------------
+# (v1.27's extra Station menu was removed again: the Station button opens the window itself, on My forecast, from both pages)
+CSS128 = """
+/* v1.28: tabs regrouped by question. Settings now sits on the System tab */
+#sysset .panel{background:var(--bg);margin:12px 0 0;padding:12px 14px;display:block;overflow:visible}
+#sysset .panel h3{margin-bottom:10px}
+#pop input{-webkit-user-select:text;user-select:text}
+#tfxseg{margin:0 0 10px}
+@media(max-width:760px){#tfxseg button{flex:1;min-width:0;padding:9px 0}}
+#psw button{white-space:nowrap}
 """
-rep("</style></head><body>", CSS127 + "</style></head><body>")
-rep('</span></button><div class="dctl"><div class="seg" id="pseg" hidden></div>',
-    '</span></button><button class="xbtn" id="pmenu" type="button" hidden aria-label="Station menu" data-hint="Back to the Station menu">' + GRID + 'Menu</button><div class="dctl"><div class="seg" id="pseg" hidden></div>')
-# every window starts without the menu's extras; the menu and the tabs switch them on themselves
-rep("  $('pseg').hidden=true;$('ptabs').hidden=true;$('pnav').hidden=!nav;",
-    "  $('pseg').hidden=true;$('ptabs').hidden=true;$('pmenu').hidden=true;el.classList.remove('mn');$('pnav').hidden=!nav;")
-rep("  $('pop').classList.add('bt','wide');", "  $('pop').classList.add('bt','wide');$('pmenu').hidden=false;")
-rep("const TAB={from:'history',sub:'sources'};",
-    "const TAB={from:'history',sub:'sources'};\n"
-    "// v1.27: the Station menu. What each destination answers, in plain words, with its status beside it\n"
-    "const MDESC={forecasts:'How accurate is my forecast? Mine against Tempest and Environment Canada, plus the learning test.',\n"
-    "  best:'Which outside forecast is best here? Ranked hour by hour, 1 to 24 hours ahead.',\n"
-    "  rain:'Is the rain right? Your manual gauge against Station and Tempest online, and today’s rain hour by hour.',\n"
-    "  records:'Record highs and lows, this week against last, rain by month and the battery.',\n"
-    "  health:'Is everything working? Connections to the Mac mini and the data checks.'};\n"
-    "const MENU={best:null,at:0,tok:0};\n"
-    "function menuStat(k){\n"
-    "  if(k==='forecasts')return typeof lastF==='object'&&lastF&&lastF.method?(lastF.method==='learning'?['y','Learning forecast is on']:['','Classic forecast is on']):['',''];\n"
-    "  if(k==='best'){const r=MENU.best&&MENU.best.temp&&MENU.best.temp.rank;return r&&r.length?['','Leading: '+BSN[r[0].k][0]]:[' ',MENU.best?'Not enough scored yet':'']}\n"
-    "  if(k==='rain')return $('cbtn').classList.contains('rt')?['y','Test scheduled or running']:['','No test running'];\n"
-    "  if(k==='records')return data.length?($('cbtn').classList.contains('alert')?['r','Battery low']:['g','Battery OK']):['',''];\n"
-    "  const c=($('hdot').className.match(/\\b[gar]\\b/)||[''])[0];return c==='g'?['g','All working']:c==='a'?['a','Worth a look']:c==='r'?['r','Problem found']:['w','Checking…'];\n"
-    "}\n"
-    "function menuHTML(){\n"
-    "  return '<div class=\"mnl\">'+TABS.map(([k,n])=>{const s=menuStat(k),d=s[0].trim();\n"
-    "    return '<button type=\"button\" class=\"mnr\" data-mn=\"'+k+'\" data-hint=\"Open '+n+'\"><span class=\"mnt\"><b>'+n+'</b><span>'+MDESC[k]+'</span></span>'+\n"
-    "      '<span class=\"mns\">'+(s[1]?(d?'<i class=\"dot '+d+'\"></i>':'')+s[1]:'')+'</span>'+CHEV+'</button>'}).join('')+'</div>'+\n"
-    "    '<div class=\"pnote\" style=\"margin-top:14px\">Inside any of these, the tabs along the top switch between them and Menu comes back here. <span class=\"y\">Amankenzie</span> Local History '+PAGE_V+'</div>';\n"
-    "}\n"
-    "function openMenu(){\n"
-    "  const tok=openPop('Station','Choose where to go',true,menuHTML(),true);MENU.tok=tok;\n"
-    "  TAB.from=$('fc').classList.contains('open')?'forecast':'history';\n"
-    "  const nv=$('pnav');nv.innerHTML=NAVH[TAB.from];nv.hidden=false;\n"
-    "  const lbl=TAB.from==='forecast'?'To Station Forecast':'To Station History';nv.setAttribute('aria-label',lbl);nv.dataset.hint='Back to '+lbl.slice(3);\n"
-    "  $('pop').classList.add('bt','wide','mn');\n"
-    "  menuLoad();\n"
-    "}\n"
-    "const menuDraw=()=>{if(POP.tok===MENU.tok&&$('pop').classList.contains('mn')&&$('pop').classList.contains('open'))$('pbd').innerHTML=menuHTML()};\n"
-    "// the Best source leader is fetched ahead of time (at start and whenever the menu opens), so the menu never waits for it\n"
-    "async function menuLoad(){\n"
-    "  if(Date.now()-MENU.at<120000)return;MENU.at=Date.now();\n"
-    "  try{const r=await fetch('/api/hourly',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(j&&j.temp){MENU.best=j;menuDraw()}}catch(_){MENU.at=0}\n"
-    "}\n"
-    "$('pbd').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mnr');if(!b)return;const t=TABS.find(x=>x[0]===b.dataset.mn);if(t)t[3]()});\n"
-    "$('pmenu').onclick=()=>openMenu();\n"
-    "setTimeout(()=>menuLoad(),2500);")
-rep("$('cbtn').addEventListener('click',()=>openConn());", "$('cbtn').addEventListener('click',()=>openMenu());")
-rep("$('fstn').onclick=openTf;", "$('fstn').onclick=()=>openMenu();")
+rep("</style></head><body>", CSS128 + "</style></head><body>")
+
+# typing and pasting must work in the window's own boxes (Settings is inside it now)
+rep("$('pop').addEventListener('contextmenu',e=>e.preventDefault());\n$('pop').addEventListener('selectstart',e=>e.preventDefault());",
+    "$('pop').addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});\n"
+    "$('pop').addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});")
+# Settings can draw into any holder (the System tab)
+rep("function renderSettings(){", "function renderSettings(T){T=T||$('fsetbody');T.dataset.f=lastF?'1':'';")
+rep("  $('fsetbody').innerHTML=STN.panelHTML()+", "  T.innerHTML=STN.panelHTML()+")
+rep("  STN.bindPanel($('fsetbody'));", "  STN.bindPanel(T);")
+rep("  if($('fset').classList.contains('open'))renderSettings();", "  {const ss=$('sysset');if(ss&&!ss.dataset.f)renderSettings(ss)}")
+# the Station button opens the same thing on both pages
+rep("$('cbtn').addEventListener('click',()=>openConn());", "$('cbtn').addEventListener('click',()=>{TAB.sub='vs';openMine()});")
+rep("$('fstn').onclick=openTf;", "$('fstn').onclick=()=>{TAB.sub='vs';openMine()};")
 rep("  const t=TABS.find(x=>x[0]===(k==='station'?'health':k));if(t)setTimeout(t[3],0);",
-    "  if(k==='station'){setTimeout(openMenu,0);return}\n  const t=TABS.find(x=>x[0]===k);if(t)setTimeout(t[3],0);")
-h = h.replace("Station window: forecasts, rain test, records and health", "Station menu: forecasts, best source, rain test, records and health")
-rep("One button on each page opens one window with five tabs, in this order: Forecasts, Best source, Rain test, Records and Health. Tap a tab to switch without closing. On Station Forecast it opens Forecasts; on Station History it opens Health.",
-    "The Station button opens the same menu on both pages: Forecasts, Best source, Rain test, Records and Health, each with what it answers and its status. Tap one to open it. Inside, the tabs along the top switch between them without closing, and Menu goes back to the menu.")
-rep("<b>Station window</b>", "<b>Station menu</b>")
+    "  setTimeout(()=>{const q=NKEY[k]||k,t=NTABS.find(x=>x[0]===q);if(t)t[3]()},0);")
+# System: the connection test becomes its first part
+rep("async function openConn(){", "async function openConn0(){")
+rep("Fetch both forecasts now and run the checks again", "Fetch every outside forecast now and run the checks again")
+rep("Fetches the Tempest and Environment Canada forecasts right now, then runs every check again.", "Fetches every outside forecast right now, then runs every check again.")
+rep("""    '<div class="pnote">The rain test and today’s hour-by-hour rain are on the Rain test tab. Tap anywhere outside this window to close it. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>',true);""",
+    "    '',true);")
+rep("fetch('/api/tfcheck',{cache:'no-store'}).catch(()=>{}).then(()=>{if(POP.tok===tok)openConn()})",
+    "Promise.all([fetch('/api/tfcheck',{cache:'no-store'}).catch(()=>{}),fetch('/api/hourlycheck',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.temp){BS=j;SYS.hourly=j}}).catch(()=>{})]).then(()=>{if(POP.tok===tok)openConn()})")
+rep("'Not set up. See “Switch it on” on the Forecasts tab.'", "'Not set up. See “Switch it on” on the Best source tab.'")
+rep("'Not set up. See “Switch it on” below.'", "'Not set up. See “Switch it on” on the Best source tab.'")
+# the feels-like saving lights are shown once, on the System tab
+rep("""  const chk='<div class="chc"><div class="cht"><div><h4>Feels-like saving</h4>""", """  const chk='',chk0='<div class="chc"><div class="cht"><div><h4>Feels-like saving</h4>""")
+# Records: the battery moves to System
+m = re.search(r"  let o=('<div class=\"ph2\" style=\"margin-top:12px\">Station health<small>battery and signal freshness</small></div>'\+.*?\+batSVG\(B\));\n", h, flags=re.S)
+if not m:
+    sys.exit("battery block not found")
+BAT = m.group(1)
+h = h[:m.start()] + "  let o='';\n" + h[m.end():]
+# Best source: the lights and their button move to System; Tempest against Environment Canada joins this tab
+m = re.search(r"  o\+='<div class=\"ph2\">Forecast saving<small>green = saving</small></div>'\+bsLights\(j\);\n  o\+='<div class=\"ckrow\"><button class=\"gobtn\" id=\"bsrun\".*?</div>';\n", h, flags=re.S)
+if not m:
+    sys.exit("best-source lights block not found")
+h = h[:m.start()] + "  o+=bsSaving(j);\n" + h[m.end():]
+rep("  $('pbd').innerHTML=o;\n}\nasync function loadBest(tok){", "  o+=tfxWrap();$('pbd').innerHTML=o;tfxBind();\n}\nasync function loadBest(tok){")
+i = h.index("function tfHTML(c){"); j = h.index("\nasync function loadTf(", i)
+TF = h[i:j]
+TFX = TF[TF.index("  if(!T.configured)o+="):]
+if TFX.count("on the Health tab") != 1:
+    sys.exit("tfx: Health tab mention")
+TFX = TFX.replace("on the Health tab", "on the System tab")
+
+JS128 = r"""
+// ---------------- v1.28: regrouped by question ----------------
+// Five tabs, each answering one thing: My forecast (how accurate is it?), Best source (which outside forecast is best here?),
+// Rain check, Records, and System (is everything working? connections, forecast saving, battery, settings).
+// Same-named functions here replace the earlier ones above (a later function declaration wins).
+const NTABS=[['mine','My forecast','How accurate is my forecast? Against others, hour by hour, and the learning test',()=>openMine()],
+  ['best','Best source','Which outside forecast is best here? The ranking, and Tempest against Environment Canada',()=>openBest()],
+  ['rain','Rain check','Is the rain right? The manual gauge test and today’s rain, hour by hour',()=>openRain()],
+  ['records','Records','Records, this week against last, and rain by month',()=>openStation()],
+  ['system','System','Is everything working? Connections, forecast saving, battery and settings',()=>openConn()]];
+const NKEY={forecasts:'mine',health:'system',station:'mine',settings:'system'};
+const NSUB={vs:'<span class="y">Amankenzie</span> vs Tempest vs Environment Canada',hours:'Each hour ahead, scored against your station',learn:'Learning forecast against classic',
+  best:'Which outside forecast is best here',rain:'Manual gauge vs Station and Tempest',records:'Records, week on week and rain by month',system:'Connections, battery and settings'};
+const MINE=[['vs','Against others','Your forecast against Tempest and Environment Canada, 1 to 6 hours ahead'],
+  ['hours','Hour by hour','How each of the 6 hours ahead did, and the most recent forecasts'],
+  ['learn','Learning test','Learning against classic: the backtest']];
+const WAIT='<div class="pwait">Loading…</div>';
+const FOOT=()=>'<div class="pnote" style="margin-top:14px"><span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+TAB.sub='vs';
+function openMine(){TAB.sub==='hours'?openCompare():TAB.sub==='learn'?openBacktest():openTf()}
+function tabbed(key){
+  key=NKEY[key]||key;
+  // the return button names the page underneath: Station Forecast when it is open, otherwise Station History
+  TAB.from=$('fc').classList.contains('open')?'forecast':'history';
+  const nv=$('pnav');nv.innerHTML=NAVH[TAB.from];nv.hidden=false;
+  const lbl=TAB.from==='forecast'?'To Station Forecast':'To Station History';nv.setAttribute('aria-label',lbl);nv.dataset.hint='Back to '+lbl.slice(3);
+  $('pop').classList.add('bt','wide');
+  $('pt').textContent='Station';$('psb').innerHTML=NSUB[key==='mine'?TAB.sub:key];$('psb').style.display='';
+  const tb=$('ptab');tb.innerHTML='';
+  NTABS.forEach(([k,n,h,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.hint=h;b.setAttribute('role','tab');
+    b.className=(k===key?'on':'')+(k==='system'&&$('cbtn').classList.contains('alert')?' al':'');b.setAttribute('aria-selected',k===key);b.onclick=()=>{if(k!==key)fn()};tb.appendChild(b)});
+  if(key==='mine'){const pb=$('pbd');pb.innerHTML='<div id="pfx"><div class="tf3sw" id="psw"></div><div class="seg" id="psr" hidden></div></div><div id="pfb">'+pb.innerHTML+'</div>';
+    const sw=$('psw');MINE.forEach(([k,n,h])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.hint=h;b.className=k===TAB.sub?'on':'';
+      b.onclick=()=>{if(k===TAB.sub)return;TAB.sub=k;openMine()};sw.appendChild(b)})}
+  $('ptabs').hidden=false;
+}
+// one range selector, used wherever a view is scored over a range
+function rangeSeg(sg,cur,pick){
+  sg.innerHTML='';sg.hidden=false;
+  RANGES.forEach(([n,h])=>{const v=h>=43800?0:h,b=document.createElement('button');b.type='button';b.textContent=n;b.className=v===cur()?'on':'';b.dataset.hint=v?'Score the last '+n:'Score everything saved';
+    b.onclick=()=>{if(v===cur())return;[...sg.children].forEach(x=>x.className=x===b?'on':'');pick(v)};sg.appendChild(b)});
+}
+// ---- My forecast › Against others: temperature and feels-like, the four forecasts on the same hours, 1 to 6 h ahead ----
+function vsDraw(tok){
+  PB().innerHTML='<div id="tf3box">'+(tf3Last||'<div class="pnote">Loading the temperature comparison…</div>')+'</div>'+
+    '<div id="ff3box">'+(ff3Last||'<div class="pnote">Loading the feels-like comparison…</div>')+'</div>'+
+    '<div class="pnote" style="margin-top:14px">Tempest against Environment Canada over their longer range is on the Best source tab. The saving lights are on the System tab. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+  loadTf3(tok);loadFf3(tok);sdPreload();
+}
+function openTf(){
+  TAB.sub='vs';
+  const tok=openPop('Station','',true,WAIT,true);
+  tabbed('mine');
+  rangeSeg($('psr'),()=>tfH,v=>{tfH=v;tf3Last='';ff3Last='';TFX.last='';SD.cache={};vsDraw(tok)});
+  SD.cache={};vsDraw(tok);
+}
+// ---- My forecast › Hour by hour: what used to be the separate History test details window ----
+async function loadCompare(tok){
+  try{const r=await fetch('/api/compare?hours='+cmpH,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
+    if(POP.tok===tok)PB().innerHTML=cmpHTML(c)+FOOT()}
+  catch(e){if(POP.tok===tok)PB().innerHTML='<div class="pwait">Can’t reach the Mac mini<br>'+e.message+'</div>'}
+}
+function openCompare(){
+  TAB.sub='hours';
+  const tok=openPop('Station','',true,WAIT,true);
+  tabbed('mine');
+  rangeSeg($('psr'),()=>cmpH,v=>{cmpH=v;PB().innerHTML=WAIT;loadCompare(tok)});
+  loadCompare(tok);
+}
+// ---- Best source: the ranking, then Tempest against Environment Canada over their longer range (was section 3 of Sources) ----
+const TFX={last:''};
+function bsSaving(j){
+  const s=['om','ec','tf'].map(k=>j.src[k]),lb=s.some(x=>x.error)?'r':s.some(x=>!x.runs||(j.now-x.last)>=7200)?'a':'g';
+  return '<div class="cr" style="margin-top:14px"><span class="dot '+lb+'"></span><span class="k">Forecast saving</span><span class="v">'+(lb==='g'?'All three saving · details on the System tab':'Needs a look · see the System tab')+'</span></div>';
+}
+function tfxHTML(c){
+  const T=c.tf,E=c.ec,A=c.all,Bk=c.buckets,K2=['tf','ec'];
+  const since=Math.min(...[T.since,E.since].filter(Boolean));
+  let o='';
+__TFX__
+}
+function tfxWrap(){
+  return '<div class="ph2" style="margin-top:24px">Tempest vs Environment Canada<small>the two outside forecasts over their longer range: temperature and rain</small></div>'+
+    '<div class="seg" id="tfxseg"></div><div id="tfxbox">'+(TFX.last||'<div class="pnote">Loading…</div>')+'</div>';
+}
+function tfxBind(){const sg=$('tfxseg');if(!sg)return;
+  rangeSeg(sg,()=>tfH,v=>{tfH=v;tf3Last='';ff3Last='';TFX.last='';$('tfxbox').innerHTML='<div class="pnote">Loading…</div>';tfxLoad(POP.tok)})}
+async function tfxLoad(tok){
+  let out;
+  try{const r=await fetch('/api/tfcompare?hours='+tfH,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);out=tfxHTML(await r.json())}
+  catch(e){out='<div class="pnote">This comparison is unavailable: '+e.message+'</div>'}
+  TFX.last=out;if(POP.tok===tok&&$('tfxbox'))$('tfxbox').innerHTML=out;
+}
+function openBest(){
+  const tok=openPop('Station','',true,WAIT,true);
+  tabbed('best');
+  if(BS)renderBest();          // the last ranking shows at once, then refreshes
+  loadBest(tok);tfxLoad(tok);
+}
+// ---- System: connections and data checks, every saving light once, the battery, then Settings ----
+const SYS={hourly:null,feels:null,rec:null,err:{},toSet:false};
+function batteryHTML(j){
+  const B=j.battery,st=BATW[B.status]||BATW.unknown,age=B.t?j.now-B.t:null;
+  return __BAT__;
+}
+function sysPart(k,html){return SYS[k]?html(SYS[k]):'<div class="pnote">'+(SYS.err[k]?'Couldn’t load this part.':'Loading…')+'</div>'}
+function sysFs(){
+  return '<div class="ph2">Hourly forecast saving<small>used by Best source · green = saving</small></div>'+sysPart('hourly',bsLights)+
+    '<div class="ph2">Feels-like saving<small>used by My forecast · saved every hour</small></div>'+sysPart('feels',ff3Checks);
+}
+function sysBat(){return SYS.rec?batteryHTML(SYS.rec):'<div class="ph2" style="margin-top:12px">Station health<small>battery and signal freshness</small></div>'+sysPart('rec',batteryHTML)}
+function sysGo(){if(!SYS.toSet)return;const el=$('sysseth'),pb=$('pbd');if(el)pb.scrollTop+=el.getBoundingClientRect().top-pb.getBoundingClientRect().top-10}
+['wheel','touchstart','pointerdown','keydown'].forEach(n=>$('pbd').addEventListener(n,()=>{SYS.toSet=false},{passive:true}));
+function openConn(o){
+  const p=openConn0(),tok=POP.tok,crw=$('crw');
+  if(!crw)return p;
+  if(!SYS.hourly&&BS)SYS.hourly=BS;
+  crw.insertAdjacentHTML('afterend','<div id="sysfs">'+sysFs()+'</div>');
+  $('pbd').insertAdjacentHTML('beforeend','<div id="sysbat">'+sysBat()+'</div>'+
+    '<div class="ph2" id="sysseth" style="margin-top:24px">Settings<small>data source and station elevation</small></div><div id="sysset"></div>'+FOOT());
+  renderSettings($('sysset'));
+  if(!lastF)loadForecast();
+  SYS.toSet=!!(o&&o.set);sysGo();[250,900,2500].forEach(ms=>setTimeout(()=>{if(POP.tok===tok)sysGo()},ms));
+  const live=()=>POP.tok===tok&&$('sysfs');
+  const get=(u,k,draw)=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SYS[k]=j;SYS.err[k]=0}).catch(()=>{SYS.err[k]=1}).then(()=>{if(live()){draw();sysGo()}});
+  get('/api/hourly','hourly',()=>{$('sysfs').innerHTML=sysFs()});
+  get('/api/feels3?hours=24&lead=3','feels',()=>{$('sysfs').innerHTML=sysFs()});
+  get('/api/records','rec',()=>{$('sysbat').innerHTML=sysBat()});
+  return p;
+}
+// the gear on both pages opens System at Settings
+$('fgear').onclick=$('hgear').onclick=()=>openConn({set:1});
+"""
+JS128 = JS128.replace("__TFX__", TFX.rstrip().rstrip("}").rstrip()).replace("__BAT__", BAT)
+rep("</script></body></html>", JS128 + "</script></body></html>")
+
+# wording everywhere follows the new names
+h = h.replace("Station window: forecasts, rain test, records and health", "Station window: my forecast, best source, rain check, records and system")
+rep("One button on each page opens one window with five tabs, in this order: Forecasts, Best source, Rain test, Records and Health. Tap a tab to switch without closing. On Station Forecast it opens Forecasts; on Station History it opens Health. The button’s dot shows the last check. A red dot on the left (and on the Records tab) means the battery is low.",
+    "The Station button opens the same window on both pages. Its five tabs each answer one question: My forecast (how accurate is it?), Best source (which outside forecast is best here?), Rain check (is the rain right?), Records, and System (is everything working?). Tap a tab to switch without closing. The button’s dot shows the last check. A red dot on the left (and on the System tab) means the battery is low.")
+rep("<b>Health tab</b><span>Its small dot shows the last check", "<b>System tab</b><span>The Station button’s small dot shows the last check")
+rep("The Tempest and Environment Canada forecast lights live here too, with Check forecasts now.",
+    "Every forecast-saving light is here, with one Check forecasts now button, followed by the battery and Settings (data source and station elevation).")
+rep("Its lights show whether each source is saving.</span>", "Below the ranking: Tempest against Environment Canada over their longer range. The saving lights are on the System tab.</span>")
+rep("<b>Rain test tab</b>", "<b>Rain check tab</b>")
+rep("Tap Details on the panel, or press and hold it, for the full breakdown and the comparison with Environment Canada.",
+    "Tap Details on the panel, or press and hold it: it opens My forecast, Hour by hour, with the full breakdown and the comparison with Environment Canada.")
+rep("<b>Learning test</b><span>Forecasts tab, Learning test switch.", "<b>Learning test</b><span>My forecast tab, Learning test.")
+rep("<span>Forecasts tab, Sources. Compares", "<span>My forecast tab, Against others. Compares")
+rep("its saving lights are on the Health tab.", "its saving lights are on the System tab.")
+rep("On both pages. Choose the data source, and enter your station’s elevation", "On both pages. Opens the System tab at Settings: choose the data source, and enter your station’s elevation")
 
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")

@@ -46,7 +46,7 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
    the token are stored only in this browser. */
 (function(){
   'use strict';
-  const APP_V='v1.27', SRV_NEED='v1.20';
+  const APP_V='v1.28', SRV_NEED='v1.20';
   const API='https://api.github.com/repos/voodoovid/logs', BRANCH='live', PORT=8124;
   const K_ADDR='station.macAddr', K_TOK='station.githubToken', K_OLD='remoteTest.githubToken', K_FORCE='station.forceOnline';
   const PROBE_MS=1800, WATCH_MS=4000, MAN_MS=60000, RECHECK_MS=60000;
@@ -818,45 +818,33 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
 #cbtn.lb .gdot,#fstn.lb .gdot{right:auto;left:5px}
 @media(min-width:761px){.hctl .seg button{padding:9px 13px;min-width:50px}}
 
-/* v1.27: the Station menu (five destinations, each with what it answers and its status) and the Menu button that returns to it */
-#pop.mn .pwb{padding-top:14px}
-.mnl{display:flex;flex-direction:column;gap:10px}
-.mnr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-family:inherit;color:var(--tx);background:#0b1017;border:1px solid var(--line);border-radius:14px;padding:15px 12px 15px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
-.mnr:hover{background:#131c29;border-color:#2c3b50}.mnr:active{background:#16202e}
-.mnr:focus-visible{outline:2px solid #f4b942;outline-offset:2px}
-.mnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.mnt b{font-size:18px;font-weight:800;letter-spacing:-.2px}
-.mnt>span{color:var(--mut);font-size:14px;line-height:1.35}
-.mns{flex:none;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;max-width:40%;font-size:14px;font-weight:650;color:var(--tx);text-align:right}
-.mns:empty{display:none}
-.mns .dot{width:11px;height:11px}
-.mns .dot.y{background:#f4b942}
-.mnr>svg{flex:none;width:18px;height:18px;color:#f4b942}
-@media(max-width:640px){.mnr{flex-wrap:wrap;gap:8px 10px;padding:13px 10px 13px 14px}.mnt{flex:1 1 calc(100% - 30px)}.mnt b{font-size:17px}.mnr>svg{order:2}.mns{order:3;flex:1 1 100%;max-width:none;justify-content:flex-start;text-align:left;font-size:13.5px}}
-#pmenu{justify-self:end;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 12px;font-size:15px}
-#pmenu[hidden]{display:none}
-#pmenu svg{width:16px;height:16px;color:#f4b942}
-@media(max-width:760px){#pop.bt .pwh{grid-template-columns:minmax(0,1fr) auto}#pop.bt .pwh>div:first-child{grid-column:1/-1}}
+/* v1.28: tabs regrouped by question. Settings now sits on the System tab */
+#sysset .panel{background:var(--bg);margin:12px 0 0;padding:12px 14px;display:block;overflow:visible}
+#sysset .panel h3{margin-bottom:10px}
+#pop input{-webkit-user-select:text;user-select:text}
+#tfxseg{margin:0 0 10px}
+@media(max-width:760px){#tfxseg button{flex:1;min-width:0;padding:9px 0}}
+#psw button{white-space:nowrap}
 </style></head><body><div class="wrap">
 <header>
-  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.27</small></h1><div class="sub" id="sub">Loading…</div></div>
-  <button class="fbtn" id="fbtn" aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><div class="hctl"><button class="ibtn lb" id="cbtn" type="button" aria-label="Station menu: forecasts, best source, rain test, records and health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="hdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="gbtn" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="hgear" type="button" aria-label="Settings" data-hint="Settings: data source and station elevation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button><div class="seg" id="seg"></div></div>
+  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.28</small></h1><div class="sub" id="sub">Loading…</div></div>
+  <button class="fbtn" id="fbtn" aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><div class="hctl"><button class="ibtn lb" id="cbtn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="hdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="gbtn" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="hgear" type="button" aria-label="Settings" data-hint="Settings: data source and station elevation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button><div class="seg" id="seg"></div></div>
 </header>
 <div class="tiles" id="tiles"></div>
 <div id="charts"></div>
-<div class="ver"><span class="y">Amankenzie</span> Local History v1.27 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
+<div class="ver"><span class="y">Amankenzie</span> Local History v1.28 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
 </div>
 <div id="fc" role="dialog" aria-label="Station forecast"><div class="wrap">
-  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.27</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
+  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.28</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
   <button class="fbtn" id="fclose" type="button" aria-label="To Station History"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">History</b></span></button>
-  <div class="fbar"><button class="ibtn lb" id="fstn" type="button" aria-label="Station menu: forecasts, best source, rain test, records and health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="fhdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="fguide" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="fgear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button></div></div>
+  <div class="fbar"><button class="ibtn lb" id="fstn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="fhdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="fguide" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="fgear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button></div></div>
   <div id="fbody"><div class="wait">Loading…</div></div>
-  <div class="ver"><span class="y">Amankenzie</span> Local History v1.27<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
+  <div class="ver"><span class="y">Amankenzie</span> Local History v1.28<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
 </div></div>
 <div id="fset" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet"><div class="fhead"><h2>Settings</h2><button class="xbtn" id="fsclose" type="button" data-hint="Close Settings">Done</button></div><div id="fsetbody"></div></div></div>
-<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.27</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
+<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.28</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
 <div id="gd" hidden role="dialog" aria-modal="true" aria-labelledby="gdt"><div class="gc">
-  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.27</p></div><button id="gdx" type="button">Done</button></div>
+  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.28</p></div><button id="gdx" type="button">Done</button></div>
   <div class="gb">
     <div class="gs">Both pages</div>
     <div class="gi"><div class="gv"><div class="fbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></div></div><div class="gx"><b>Switch pages</b><span>Jump between Station History and Station Forecast. The other page has the matching button.</span></div></div>
@@ -864,23 +852,23 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
     <div class="gs">Station History</div>
     <div class="gi"><div class="gv"><div class="seg"><button class="on">24h</button><button>7d</button><button>30d</button><button>1y</button><button>All</button></div></div><div class="gx"><b>Range</b><span>From 24 hours up to all saved history. Charts refresh every minute.</span></div></div>
     <div class="gi"><div class="gv"><div class="mc"><svg viewBox="0 0 160 36" preserveAspectRatio="none"><polyline fill="none" stroke="#ff8a4c" stroke-width="2.5" stroke-linejoin="round" points="2,26 20,22 38,24 56,14 74,16 92,8 110,12 128,6 158,10"/></svg><small>Tap Details</small></div></div><div class="gx"><b>Chart details</b><span>Tap Details on a chart, or press and hold it, for its detail window. Pick a range inside it. Tap outside to close.</span></div></div>
-    <div class="gi"><div class="gv"><span class="ibtn alert lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="gdot"></i></span></div><div class="gx"><b>Station menu</b><span>The Station button opens the same menu on both pages: Forecasts, Best source, Rain test, Records and Health, each with what it answers and its status. Tap one to open it. Inside, the tabs along the top switch between them without closing, and Menu goes back to the menu. The button’s dot shows the last check. A red dot on the left (and on the Records tab) means the battery is low.</span></div></div>
-    <div class="gi"><div class="gv"><span class="mp"><i class="dot g"></i><i class="dot a"></i><i class="dot r"></i></span></div><div class="gx"><b>Health tab</b><span>Its small dot shows the last check: green working, amber worth a look, red can’t reach the Mac mini or no recent reading. Connections: red means something can’t be reached; amber means versions differ, so close and reopen the app. The Tempest and Environment Canada forecast lights live here too, with Check forecasts now. Data checks never turn the result red: amber means repeat readings (ignored in every total) or today’s rain differs from Tempest online.</span></div></div>
-    <div class="gi"><div class="gv"><div class="bsr first" style="--rc:#ff9f6b;width:150px;pointer-events:none"><span class="bsn">1</span><span class="bsm">Open-Meteo GEM</span></div></div><div class="gx"><b>Best source tab</b><span>Ranks Open-Meteo GEM, Environment Canada and Tempest online hour by hour: every finished hour is checked against each one’s forecast from 1 up to 24 hours before, against what your station measured. Temperature and Feels Like sit in two columns, best first, all time, with a day-by-day table below. Tap a source (Why) for why it ranks there (including how it does near term versus a day out). Its lights show whether each source is saving.</span></div></div>
-    <div class="gi"><div class="gv"><span class="ibtn rt lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i></span></div><div class="gx"><b>Rain test tab</b><span>With today’s rain hour by hour against Tempest online. Pick a start time and empty your manual gauge then; Station and Tempest online both count from 0. To finish, enter the gauge’s rain and tap Stop: it shows how far each is from the gauge. A yellow dot on the Station button means a test is scheduled or running.</span></div></div>
+    <div class="gi"><div class="gv"><span class="ibtn alert lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="gdot"></i></span></div><div class="gx"><b>Station window</b><span>The Station button opens the same window on both pages. Its five tabs each answer one question: My forecast (how accurate is it?), Best source (which outside forecast is best here?), Rain check (is the rain right?), Records, and System (is everything working?). Tap a tab to switch without closing. The button’s dot shows the last check. A red dot on the left (and on the System tab) means the battery is low.</span></div></div>
+    <div class="gi"><div class="gv"><span class="mp"><i class="dot g"></i><i class="dot a"></i><i class="dot r"></i></span></div><div class="gx"><b>System tab</b><span>The Station button’s small dot shows the last check: green working, amber worth a look, red can’t reach the Mac mini or no recent reading. Connections: red means something can’t be reached; amber means versions differ, so close and reopen the app. Every forecast-saving light is here, with one Check forecasts now button, followed by the battery and Settings (data source and station elevation). Data checks never turn the result red: amber means repeat readings (ignored in every total) or today’s rain differs from Tempest online.</span></div></div>
+    <div class="gi"><div class="gv"><div class="bsr first" style="--rc:#ff9f6b;width:150px;pointer-events:none"><span class="bsn">1</span><span class="bsm">Open-Meteo GEM</span></div></div><div class="gx"><b>Best source tab</b><span>Ranks Open-Meteo GEM, Environment Canada and Tempest online hour by hour: every finished hour is checked against each one’s forecast from 1 up to 24 hours before, against what your station measured. Temperature and Feels Like sit in two columns, best first, all time, with a day-by-day table below. Tap a source (Why) for why it ranks there (including how it does near term versus a day out). Below the ranking: Tempest against Environment Canada over their longer range. The saving lights are on the System tab.</span></div></div>
+    <div class="gi"><div class="gv"><span class="ibtn rt lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i></span></div><div class="gx"><b>Rain check tab</b><span>With today’s rain hour by hour against Tempest online. Pick a start time and empty your manual gauge then; Station and Tempest online both count from 0. To finish, enter the gauge’s rain and tap Stop: it shows how far each is from the gauge. A yellow dot on the Station button means a test is scheduled or running.</span></div></div>
     <div class="gs">Station Forecast</div>
     <div class="gi"><div class="gv"><div class="mh"><div>8pm<b>8°</b><i><u style="width:25%"></u></i>25%</div><div>9pm<b>7°</b><i><u style="width:40%"></u></i>40%</div></div></div><div class="gx"><b>Next 6 hours</b><span>One card per hour: temperature, rain chance and wind. Built only from your own station.</span></div></div>
-    <div class="gi"><div class="gv"><div class="mt"><span class="sd hit">&#10003;</span><span class="sd hit">&#10003;</span><span class="sd miss">&#10007;</span></div></div><div class="gx"><b>History test</b><span>&#10003; means rain was called right. Tap Details on the panel, or press and hold it, for the full breakdown and the comparison with Environment Canada.</span></div></div>
-    <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.6 15h8.8"/></svg></span></div><div class="gx"><b>Learning test</b><span>Forecasts tab, Learning test switch. The forecast learns from your station’s own history. This opens a test that replays that history and shows green or red whether learning beats the classic method. It only goes live when green.</span></div></div>
-        <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg></span></div><div class="gx"><b><span class="y">Amankenzie</span> vs Tempest vs Environment Canada</b><span>Forecasts tab, Sources. Compares your <span class="y">Amankenzie Learned</span> forecast (the learning method, in yellow, first), your classic <span style="color:#ff7a59">Amankenzie</span> forecast (coral), Tempest’s own cloud forecast and Environment Canada’s, all scored against what your station measured: temperature, rain, and feels-like. Tap any card in the Temperature or Feels-like section (View data) for every hour behind its score. They are saved every hour from the day it is switched on, so it fills in over weeks. Needs a one-time setup on the Mac mini; its saving lights are on the Health tab.</span></div></div>
+    <div class="gi"><div class="gv"><div class="mt"><span class="sd hit">&#10003;</span><span class="sd hit">&#10003;</span><span class="sd miss">&#10007;</span></div></div><div class="gx"><b>History test</b><span>&#10003; means rain was called right. Tap Details on the panel, or press and hold it: it opens My forecast, Hour by hour, with the full breakdown and the comparison with Environment Canada.</span></div></div>
+    <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.6 15h8.8"/></svg></span></div><div class="gx"><b>Learning test</b><span>My forecast tab, Learning test. The forecast learns from your station’s own history. This opens a test that replays that history and shows green or red whether learning beats the classic method. It only goes live when green.</span></div></div>
+        <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg></span></div><div class="gx"><b><span class="y">Amankenzie</span> vs Tempest vs Environment Canada</b><span>My forecast tab, Against others. Compares your <span class="y">Amankenzie Learned</span> forecast (the learning method, in yellow, first), your classic <span style="color:#ff7a59">Amankenzie</span> forecast (coral), Tempest’s own cloud forecast and Environment Canada’s, all scored against what your station measured: temperature, rain, and feels-like. Tap any card in the Temperature or Feels-like section (View data) for every hour behind its score. They are saved every hour from the day it is switched on, so it fills in over weeks. Needs a one-time setup on the Mac mini; its saving lights are on the System tab.</span></div></div>
     <div class="gs">Classic and learning forecasts</div>
     <div class="gi"><div class="gv"><span class="lsamp" style="padding-top:8px"><b>9pm</b><em>8°</em></span></div><div class="gx"><b>Classic</b><span>Uses your station’s last 9 hours of readings and a standard day and night curve. It does not learn from earlier days. Its hour cards have no star.</span></div></div>
     <div class="gi"><div class="gv"><span class="lsamp"><span class="lstar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.8 4.5 1.2 6.5L12 17.4l-5.8 3.1 1.2-6.5L2.6 9.5l6.5-.9z" fill="currentColor"/></svg></span><b>9pm</b><em>8°</em></span></div><div class="gx"><b>Learning, with a star</b><span>A star in the top-left corner of an hour card means the learning forecast made it. It also learns from all your saved history: hours that looked like now, at the same time of day and time of year, and what the temperature did next. It corrects its rain chances against how often it really rained. It uses only your station and the clock.</span></div></div>
     <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.6 15h8.8"/></svg></span></div><div class="gx"><b>When it switches on</b><span>Only when the learning test is green. Learning then takes over, and the star appears. If a later test turns red, the classic forecast returns and the stars disappear.</span></div></div>
-    <div class="gi"><div class="gv"><span class="ibtn alert lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></span></div><div class="gx"><b>Settings</b><span>On both pages. Choose the data source, and enter your station’s elevation so pressure can be judged against sea level. A red dot means the elevation isn’t set yet.</span></div></div>
+    <div class="gi"><div class="gv"><span class="ibtn alert lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></span></div><div class="gx"><b>Settings</b><span>On both pages. Opens the System tab at Settings: choose the data source, and enter your station’s elevation so pressure can be judged against sea level. A red dot means the elevation isn’t set yet.</span></div></div>
   </div></div></div>
 <div id="bd" role="dialog" aria-modal="true" aria-label="Why this source ranks here"><div class="bc" id="bdc"></div></div>
-<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pw"><div class="pwh"><div><h2 id="pt"></h2><div class="sub" id="psb"></div></div><button class="fbtn" id="pnav" type="button" hidden aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><button class="xbtn" id="pmenu" type="button" hidden aria-label="Station menu" data-hint="Back to the Station menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Menu</button><div class="dctl"><div class="seg" id="pseg" hidden></div><button class="xbtn" id="px" type="button">Close</button></div></div><div id="ptabs" hidden><div class="seg" id="ptab" role="tablist"></div></div><div class="pwb" id="pbd"></div></div></div>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pw"><div class="pwh"><div><h2 id="pt"></h2><div class="sub" id="psb"></div></div><button class="fbtn" id="pnav" type="button" hidden aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><div class="dctl"><div class="seg" id="pseg" hidden></div><button class="xbtn" id="px" type="button">Close</button></div></div><div id="ptabs" hidden><div class="seg" id="ptab" role="tablist"></div></div><div class="pwb" id="pbd"></div></div></div>
 <script>
 const RANGES=[['24h',24],['7d',168],['30d',720],['1y',8760],['All',43800]];
 let hours=24,data=[],cursor=null;
@@ -1087,7 +1075,7 @@ async function loadForecast(){
   catch(e){$('fbody').innerHTML='<div class="wait"><div class="big">Can’t reach the Mac mini</div>'+e.message+'</div>';return}
   lastF=f;
   ['fgear','hgear'].forEach(i=>$(i).classList.toggle('alert',f.elevation_m==null));
-  if($('fset').classList.contains('open'))renderSettings();
+  {const ss=$('sysset');if(ss&&!ss.dataset.f)renderSettings(ss)}
   if(!f.ready){
     const left=Math.max(0,f.need_minutes-f.have_minutes);
     $('fsub').textContent='Next 6 hours from your station only';
@@ -1110,14 +1098,14 @@ function fitWhy(){
   const li=[...ul.children];li.forEach(x=>x.style.display='');
   let n=li.length;while(n>1&&ul.scrollHeight>ul.clientHeight+1){n--;li[n].style.display='none'}
 }
-function renderSettings(){
+function renderSettings(T){T=T||$('fsetbody');T.dataset.f=lastF?'1':'';
   const f=lastF||{};
-  $('fsetbody').innerHTML=STN.panelHTML()+'<div class="panel"><h3>Weather station</h3><div class="note" style="display:block;margin-top:0">The <span class="y">Amankenzie</span> Station is a WeatherFlow Tempest weather station. Every reading on these pages comes from it.</div></div>'+
+  T.innerHTML=STN.panelHTML()+'<div class="panel"><h3>Weather station</h3><div class="note" style="display:block;margin-top:0">The <span class="y">Amankenzie</span> Station is a WeatherFlow Tempest weather station. Every reading on these pages comes from it.</div></div>'+
     '<div class="panel"><h3>Station elevation</h3><div class="set"><input id="elev" type="number" inputmode="decimal" placeholder="metres" value="'+(f.elevation_m??'')+'"> m <button id="esave" type="button">Save</button> <span id="emsg"></span></div>'+
     '<div class="note" style="display:block">Elevation converts the station’s raw pressure to sea level, so the forecast can judge whether pressure is high or low, not just its trend. Find it in the Tempest app under station settings.</div></div>'+
     (f.signals?'<div class="panel"><h3>Data in use</h3><div class="sig">'+f.signals.map(s=>'<div><span class="dot '+s.ok+'"></span><span class="k">'+s.k+'</span><span class="v">'+s.v+'</span></div>').join('')+'</div>'+
     '<div class="note" style="display:block">Green: good data. Amber: usable but limited. Red: missing, lowers accuracy.</div></div>':'');
-  STN.bindPanel($('fsetbody'));
+  STN.bindPanel(T);
   $('esave').onclick=async()=>{
     try{const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({elevation_m:$('elev').value})});
       const j=await r.json();if(!r.ok)throw new Error(j.error);$('emsg').textContent='Saved';loadForecast()}catch(e){$('emsg').textContent=e.message}}}
@@ -1883,7 +1871,7 @@ function openPop(title,sub,wide,body,nav){
   const el=$('pop');
   if(!el.classList.contains('open'))POP.prev=document.body.style.overflow;
   document.body.style.overflow='hidden';
-  $('pseg').hidden=true;$('ptabs').hidden=true;$('pmenu').hidden=true;el.classList.remove('mn');$('pnav').hidden=!nav;el.classList.toggle('bt',!!nav);el.classList.remove('btr');
+  $('pseg').hidden=true;$('ptabs').hidden=true;$('pnav').hidden=!nav;el.classList.toggle('bt',!!nav);el.classList.remove('btr');
   $('pt').textContent=title;$('psb').textContent=sub||'';$('psb').style.display=sub?'':'none';
   $('pbd').innerHTML=body;$('pbd').scrollTop=0;
   el.classList.toggle('wide',!!wide);el.classList.add('open');
@@ -1897,8 +1885,8 @@ function closePop(){
 $('pop').addEventListener('click',e=>{if(e.target===$('pop'))closePop()});
 $('px').onclick=closePop;$('pnav').onclick=closePop;
 addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
-$('pop').addEventListener('contextmenu',e=>e.preventDefault());
-$('pop').addEventListener('selectstart',e=>e.preventDefault());
+$('pop').addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});
+$('pop').addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});
 
 // ---- v1.04: one Station window with tabs. Every button that opened its own window now opens this one at the matching tab ----
 const TABS=[['forecasts','Forecasts','Forecasts scored: sources and the learning test',()=>openTf()],['best','Best source','Which source forecasts best, hour by hour, 1–24 h ahead',()=>openBest()],['rain','Rain test','Manual rain gauge test and today’s rain, hour by hour',()=>openRain()],
@@ -1907,50 +1895,13 @@ const TABS=[['forecasts','Forecasts','Forecasts scored: sources and the learning
 const TABSUB={best:'Best daily High and Low forecast',health:'Connections and data checks',records:'Battery, records and week on week',rain:'Manual gauge vs Station and Tempest',
   sources:'<span class="y">Amankenzie</span> vs Tempest vs Environment Canada',learn:'Learning forecast against classic'};
 const TAB={from:'history',sub:'sources'};
-// v1.27: the Station menu. What each destination answers, in plain words, with its status beside it
-const MDESC={forecasts:'How accurate is my forecast? Mine against Tempest and Environment Canada, plus the learning test.',
-  best:'Which outside forecast is best here? Ranked hour by hour, 1 to 24 hours ahead.',
-  rain:'Is the rain right? Your manual gauge against Station and Tempest online, and today’s rain hour by hour.',
-  records:'Record highs and lows, this week against last, rain by month and the battery.',
-  health:'Is everything working? Connections to the Mac mini and the data checks.'};
-const MENU={best:null,at:0,tok:0};
-function menuStat(k){
-  if(k==='forecasts')return typeof lastF==='object'&&lastF&&lastF.method?(lastF.method==='learning'?['y','Learning forecast is on']:['','Classic forecast is on']):['',''];
-  if(k==='best'){const r=MENU.best&&MENU.best.temp&&MENU.best.temp.rank;return r&&r.length?['','Leading: '+BSN[r[0].k][0]]:[' ',MENU.best?'Not enough scored yet':'']}
-  if(k==='rain')return $('cbtn').classList.contains('rt')?['y','Test scheduled or running']:['','No test running'];
-  if(k==='records')return data.length?($('cbtn').classList.contains('alert')?['r','Battery low']:['g','Battery OK']):['',''];
-  const c=($('hdot').className.match(/\b[gar]\b/)||[''])[0];return c==='g'?['g','All working']:c==='a'?['a','Worth a look']:c==='r'?['r','Problem found']:['w','Checking…'];
-}
-function menuHTML(){
-  return '<div class="mnl">'+TABS.map(([k,n])=>{const s=menuStat(k),d=s[0].trim();
-    return '<button type="button" class="mnr" data-mn="'+k+'" data-hint="Open '+n+'"><span class="mnt"><b>'+n+'</b><span>'+MDESC[k]+'</span></span>'+
-      '<span class="mns">'+(s[1]?(d?'<i class="dot '+d+'"></i>':'')+s[1]:'')+'</span>'+CHEV+'</button>'}).join('')+'</div>'+
-    '<div class="pnote" style="margin-top:14px">Inside any of these, the tabs along the top switch between them and Menu comes back here. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
-}
-function openMenu(){
-  const tok=openPop('Station','Choose where to go',true,menuHTML(),true);MENU.tok=tok;
-  TAB.from=$('fc').classList.contains('open')?'forecast':'history';
-  const nv=$('pnav');nv.innerHTML=NAVH[TAB.from];nv.hidden=false;
-  const lbl=TAB.from==='forecast'?'To Station Forecast':'To Station History';nv.setAttribute('aria-label',lbl);nv.dataset.hint='Back to '+lbl.slice(3);
-  $('pop').classList.add('bt','wide','mn');
-  menuLoad();
-}
-const menuDraw=()=>{if(POP.tok===MENU.tok&&$('pop').classList.contains('mn')&&$('pop').classList.contains('open'))$('pbd').innerHTML=menuHTML()};
-// the Best source leader is fetched ahead of time (at start and whenever the menu opens), so the menu never waits for it
-async function menuLoad(){
-  if(Date.now()-MENU.at<120000)return;MENU.at=Date.now();
-  try{const r=await fetch('/api/hourly',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(j&&j.temp){MENU.best=j;menuDraw()}}catch(_){MENU.at=0}
-}
-$('pbd').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mnr');if(!b)return;const t=TABS.find(x=>x[0]===b.dataset.mn);if(t)t[3]()});
-$('pmenu').onclick=()=>openMenu();
-setTimeout(()=>menuLoad(),2500);
 const NAVH={forecast:$('fbtn').innerHTML,history:$('fclose').innerHTML};
 function tabbed(key){
   // the return button names the page underneath: Station Forecast when it is open, otherwise Station History
   TAB.from=$('fc').classList.contains('open')?'forecast':'history';
   const nv=$('pnav');nv.innerHTML=NAVH[TAB.from];nv.hidden=false;
   const lbl=TAB.from==='forecast'?'To Station Forecast':'To Station History';nv.setAttribute('aria-label',lbl);nv.dataset.hint='Back to '+lbl.slice(3);
-  $('pop').classList.add('bt','wide');$('pmenu').hidden=false;
+  $('pop').classList.add('bt','wide');
   // v1.05: the header never changes between tabs: always "Station", with a one-line note for the view
   $('pt').textContent='Station';$('psb').innerHTML=TABSUB[key==='forecasts'?TAB.sub:key];$('psb').style.display='';
   const tb=$('ptab');tb.innerHTML='';
@@ -1965,7 +1916,7 @@ function tabbed(key){
   $('ptabs').hidden=false;
 }
 // ---- connection test ----
-const PAGE_V='v1.27';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
+const PAGE_V='v1.28';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
 async function probe(url,ms){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||6000),t0=performance.now();
   try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -1982,13 +1933,13 @@ function connRows(rs){
     '<div class="ph2">Connections<small>green = working</small></div>'+C.map(row).join('')+
     (D.length?'<div class="ph2">Data checks<small>amber = worth a look, not broken</small></div>'+D.map(row).join(''):'');
 }
-async function openConn(){
+async function openConn0(){
   const rs=[{k:'Mac mini server',s:'w',v:'checking…'},{k:'Database',s:'w',v:'checking…'},{k:'Live station reading',s:'w',v:'checking…'},
             {k:'Forecast engine',s:'w',v:'checking…'},{k:'Clock match',s:'w',v:'checking…'},{k:'Tempest cloud forecast',s:'w',v:'checking…'},{k:'Environment Canada forecast',s:'w',v:'checking…'},{k:'Online copy',s:'w',v:'checking…'},
             {k:'Duplicate readings (24 h)',s:'w',v:'checking…',d:1},{k:'Rain today (Station vs Tempest online)',s:'w',v:'checking…',d:1}];
   const tok=openPop('Connection test','Station History to your Mac mini',true,'<div id="crw">'+connRows(rs)+'</div>'+
-    '<div class="ckrow"><button class="gobtn" id="tfrun" type="button" data-hint="Fetch both forecasts now and run the checks again">Check forecasts now</button><span class="pnote" style="margin:0;flex:1;min-width:220px">Fetches the Tempest and Environment Canada forecasts right now, then runs every check again.</span></div>'+
-    '<div class="pnote">The rain test and today’s hour-by-hour rain are on the Rain test tab. Tap anywhere outside this window to close it. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>',true);
+    '<div class="ckrow"><button class="gobtn" id="tfrun" type="button" data-hint="Fetch every outside forecast now and run the checks again">Check forecasts now</button><span class="pnote" style="margin:0;flex:1;min-width:220px">Fetches every outside forecast right now, then runs every check again.</span></div>'+
+    '',true);
   tabbed('health');
   const upd=()=>{if(POP.tok!==tok)return;$('crw').innerHTML=connRows(rs);hdotSet(rs)};
   const set=(i,s,v)=>{rs[i].s=s;rs[i].v=v;upd()};
@@ -2081,7 +2032,7 @@ async function hdotCheck(){
   catch(e){hdotPut('r')}
 }
 $('ctl').addEventListener('click',e=>{e.preventDefault();openConn()});
-$('cbtn').addEventListener('click',()=>openMenu());
+$('cbtn').addEventListener('click',()=>{TAB.sub='vs';openMine()});
 
 // ---- v1.00: Rain test: a manual gauge against Station and Tempest's online readings, over a period you pick ----
 const RT={tok:0,clr:0,del:''};
@@ -2366,7 +2317,7 @@ function lineChart(S,keys,label,o){
 function tfLights(c){
   const T=c.tf,E=c.ec,now=c.now,ago=t=>{if(!t)return 'never';const a=now-t;return a<90?Math.round(a)+' s ago':a<5400?Math.round(a/60)+' min ago':(a/3600).toFixed(1)+' h ago'};
   const s=[];
-  if(!T.configured)s.push(['r','Tempest cloud forecast','Not set up. See “Switch it on” on the Forecasts tab.']);
+  if(!T.configured)s.push(['r','Tempest cloud forecast','Not set up. See “Switch it on” on the Best source tab.']);
   else if(T.error&&T.error!=='not set up')s.push(['r','Tempest cloud forecast',T.error]);
   else if(!T.last_ok)s.push(['a','Tempest cloud forecast','Set up; waiting for the first save (within about 10 minutes)']);
   else{const a=now-T.last_ok,sm=T.sample;
@@ -2413,12 +2364,12 @@ function ff3Checks(c){
     else{const fresh=now-o.feels_last<7200;col=fresh?'g':'a';txt='Saved '+ago(o.feels_last)+' · '+o.feels_runs+' so far'}
     return '<div class="cr"><span class="dot" style="background:'+BTCOL[col]+'"></span><span class="k">'+name+'</span><span class="v">'+txt+'</span></div>'};
   const S=c.src;
-  return row('<span class="y">Amankenzie</span>',S.own)+row('Tempest',S.tf,S.tf.configured?(S.tf.error&&S.tf.error!=='not set up'?S.tf.error:''):'Not set up. See “Switch it on” below.')+row('Environment Canada',S.ec);
+  return row('<span class="y">Amankenzie</span>',S.own)+row('Tempest',S.tf,S.tf.configured?(S.tf.error&&S.tf.error!=='not set up'?S.tf.error:''):'Not set up. See “Switch it on” on the Best source tab.')+row('Environment Canada',S.ec);
 }
 function ff3HTML(c){
   const A=c.all;
   let o=secH(2,'Feels-like',AMK+TEC+' against the feels-like your station worked out');
-  const chk='<div class="chc"><div class="cht"><div><h4>Feels-like saving</h4><div class="chs">Saved every hour from each source</div></div></div>'+ff3Checks(c)+'</div>';
+  const chk='',chk0='<div class="chc"><div class="cht"><div><h4>Feels-like saving</h4><div class="chs">Saved every hour from each source</div></div></div>'+ff3Checks(c)+'</div>';
   if(!c.matched)return o+emptyBox('This section fills in after the first hour that all four feels-like forecasts and your station have covered')+lrnNote(c)+chk+
     '<div class="pnote">Feels-like forecasts can’t be fetched for past dates, so saving fills in over days. Your own forecast reaches 6 hours ahead, so this comparison goes that far.</div>';
   o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+lrnNote(c)+
@@ -2474,7 +2425,7 @@ function openTf(){
     b.onclick=()=>{tfH=v;tf3Last='';ff3Last='';SD.cache={};[...sg.children].forEach(x=>x.className=x===b?'on':'');PB().innerHTML='<div class="pwait">Loading…</div>';loadTf(tok)};sg.appendChild(b)});
   tf3Last='';ff3Last='';SD.cache={};loadTf(tok);
 }
-$('fstn').onclick=()=>openMenu();
+$('fstn').onclick=()=>{TAB.sub='vs';openMine()};
 // ---------------- v1.17: score-card details: the hours behind each Temperature / Feels-like card ----------------
 // Both comparisons (every scored hour, all four sources) are pre-loaded once the Sources tab has drawn, so a tap opens at once.
 const SD={cache:{},k:'lrn',w:'t',h:0,lead:0,show:120,tok:0};
@@ -2571,7 +2522,7 @@ $('pbd').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.close
 $('pbd').addEventListener('scroll',()=>{const f=$('pfx');if(f)f.classList.toggle('stuck',$('pbd').scrollTop>2)},{passive:true});
 
 $('pbd').addEventListener('click',e=>{if(e.target.id==='tfrun'){e.target.disabled=true;e.target.textContent='Checking…';
-  const tok=POP.tok;fetch('/api/tfcheck',{cache:'no-store'}).catch(()=>{}).then(()=>{if(POP.tok===tok)openConn()})}});
+  const tok=POP.tok;Promise.all([fetch('/api/tfcheck',{cache:'no-store'}).catch(()=>{}),fetch('/api/hourlycheck',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.temp){BS=j;SYS.hourly=j}}).catch(()=>{})]).then(()=>{if(POP.tok===tok)openConn()})}});
 
 // ---------------- Best source tab (v1.13): which forecast is best, hour by hour, 1 to 24 hours ahead ----------------
 // Open-Meteo GEM, Environment Canada and Tempest online each save an hourly forecast about every hour. Every finished hour is scored against
@@ -2609,10 +2560,9 @@ function renderBest(){
         '<span class="bsn">'+(i+1)+'</span><span class="bsm">'+BSN[r.k][0]+'</span><span class="bsv">'+dgF(r.mae)+'</span><span class="bsw">Why'+CHEV+'</span></button>').join(''):'<div class="ebox" style="margin:0 0 8px">Not enough yet</div>')+'</div>'}).join('')+'</div>';
     o+=bsDays(j);
   }
-  o+='<div class="ph2">Forecast saving<small>green = saving</small></div>'+bsLights(j);
-  o+='<div class="ckrow"><button class="gobtn" id="bsrun" type="button" data-hint="Fetch all three hourly forecasts now and run the checks again">Check forecasts now</button><span class="pnote" style="margin:0;flex:1;min-width:220px">Fetches the three hourly forecasts right now. A red light shows why one could not be reached.</span></div>';
+  o+=bsSaving(j);
   o+='<div class="pnote">For each lead, a source is scored on the newest forecast it had actually saved by then, so it is what you would have seen at the time. Feels Like uses each source’s own hourly feels-like (Environment Canada: wind chill or humidex when it issues one, otherwise its air temperature); the measured feels-like is worked out from your station’s hourly temperature, wind and humidity. Past forecasts cannot be fetched, so scoring starts when all three are saving. Tap anywhere outside this window to close it. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
-  $('pbd').innerHTML=o;
+  o+=tfxWrap();$('pbd').innerHTML=o;tfxBind();
 }
 async function loadBest(tok){
   let j;
@@ -2674,9 +2624,7 @@ function batSVG(B){
 }
 function stationHTML(j){
   const B=j.battery,st=BATW[B.status]||BATW.unknown,age=B.t?j.now-B.t:null,R=j.records,C=j.compare;
-  let o='<div class="ph2" style="margin-top:12px">Station health<small>battery and signal freshness</small></div>'+
-    '<div class="stat"><span class="dot '+st[0]+'"></span>'+st[1]+'<small>'+(B.now==null?'–':B.now.toFixed(2)+' V')+'</small></div>'+
-    '<div class="pnote" style="margin-top:2px">'+st[2]+'. Last reading '+(age==null?'–':ago(age)+' ago')+(B.min7!=null?' · 7-day range '+B.min7.toFixed(2)+'–'+B.max7.toFixed(2)+' V':'')+'. Thresholds follow Tempest’s own power guidance.</div>'+batSVG(B);
+  let o='';
   // week on week
   const a=C.this,b=C.prev;
   o+='<div class="ph2">This week vs last week<small>last 7 days against the 7 before</small></div>';
@@ -2734,8 +2682,7 @@ addEventListener('resize',()=>{drawAll();fitWhy();if(D.id)sDraw(1)});
 // and likewise #forecasts, #rain, #records, #health. It is still the same floating window; the link just opens it on load.
 function openFromHash(){
   const k=(location.hash||'').replace('#','').toLowerCase();if(!k)return;
-  if(k==='station'){setTimeout(openMenu,0);return}
-  const t=TABS.find(x=>x[0]===k);if(t)setTimeout(t[3],0);
+  setTimeout(()=>{const q=NKEY[k]||k,t=NTABS.find(x=>x[0]===q);if(t)t[3]()},0);
 }
 openFromHash();addEventListener('hashchange',openFromHash);
 addEventListener('stationmode',()=>{load();loadWind();if($('fc').classList.contains('open'))loadForecast();hdotCheck()});
@@ -2743,8 +2690,8 @@ addEventListener('stationmode',()=>{load();loadWind();if($('fc').classList.conta
 // ---- hover hints (v1.01): a button names itself when a mouse or trackpad rests on it (touch screens have no hover) ----
 (function(){
   const tip=document.createElement('div');tip.id='hint';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
-  const HINTS={fbtn:'Open Station Forecast',cbtn:'Station menu: forecasts, best source, rain test, records and health (dot shows status)',gbtn:'Open the user’s guide',
-    fclose:'Back to Station History',fstn:'Station menu: forecasts, best source, rain test, records and health (dot shows status)',fguide:'Open the user’s guide',fgear:'Settings: data source and station elevation',
+  const HINTS={fbtn:'Open Station Forecast',cbtn:'Station window: my forecast, best source, rain check, records and system (dot shows status)',gbtn:'Open the user’s guide',
+    fclose:'Back to Station History',fstn:'Station window: my forecast, best source, rain check, records and system (dot shows status)',fguide:'Open the user’s guide',fgear:'Settings: data source and station elevation',
     fsclose:'Close',srcbtn:'Data source: live from the Mac mini or the online copy',dpclose:'Close',gdx:'Close the guide',pnav:'Back to Station Forecast',px:'Close',tfrun:'Fetch the forecasts now and refresh the lights'};
   const RH={'24h':'Show the last 24 hours','7d':'Show the last 7 days','30d':'Show the last 30 days','1y':'Show the last year','All':'Show all saved history'};
   let cur=null,tm=0;
@@ -2759,4 +2706,149 @@ addEventListener('stationmode',()=>{load();loadWind();if($('fc').classList.conta
   document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b===cur&&!b.contains(e.relatedTarget))hide()},true);
   ['pointerdown','scroll','keydown','blur'].forEach(ev=>addEventListener(ev,hide,true));
 })();
+
+// ---------------- v1.28: regrouped by question ----------------
+// Five tabs, each answering one thing: My forecast (how accurate is it?), Best source (which outside forecast is best here?),
+// Rain check, Records, and System (is everything working? connections, forecast saving, battery, settings).
+// Same-named functions here replace the earlier ones above (a later function declaration wins).
+const NTABS=[['mine','My forecast','How accurate is my forecast? Against others, hour by hour, and the learning test',()=>openMine()],
+  ['best','Best source','Which outside forecast is best here? The ranking, and Tempest against Environment Canada',()=>openBest()],
+  ['rain','Rain check','Is the rain right? The manual gauge test and today’s rain, hour by hour',()=>openRain()],
+  ['records','Records','Records, this week against last, and rain by month',()=>openStation()],
+  ['system','System','Is everything working? Connections, forecast saving, battery and settings',()=>openConn()]];
+const NKEY={forecasts:'mine',health:'system',station:'mine',settings:'system'};
+const NSUB={vs:'<span class="y">Amankenzie</span> vs Tempest vs Environment Canada',hours:'Each hour ahead, scored against your station',learn:'Learning forecast against classic',
+  best:'Which outside forecast is best here',rain:'Manual gauge vs Station and Tempest',records:'Records, week on week and rain by month',system:'Connections, battery and settings'};
+const MINE=[['vs','Against others','Your forecast against Tempest and Environment Canada, 1 to 6 hours ahead'],
+  ['hours','Hour by hour','How each of the 6 hours ahead did, and the most recent forecasts'],
+  ['learn','Learning test','Learning against classic: the backtest']];
+const WAIT='<div class="pwait">Loading…</div>';
+const FOOT=()=>'<div class="pnote" style="margin-top:14px"><span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+TAB.sub='vs';
+function openMine(){TAB.sub==='hours'?openCompare():TAB.sub==='learn'?openBacktest():openTf()}
+function tabbed(key){
+  key=NKEY[key]||key;
+  // the return button names the page underneath: Station Forecast when it is open, otherwise Station History
+  TAB.from=$('fc').classList.contains('open')?'forecast':'history';
+  const nv=$('pnav');nv.innerHTML=NAVH[TAB.from];nv.hidden=false;
+  const lbl=TAB.from==='forecast'?'To Station Forecast':'To Station History';nv.setAttribute('aria-label',lbl);nv.dataset.hint='Back to '+lbl.slice(3);
+  $('pop').classList.add('bt','wide');
+  $('pt').textContent='Station';$('psb').innerHTML=NSUB[key==='mine'?TAB.sub:key];$('psb').style.display='';
+  const tb=$('ptab');tb.innerHTML='';
+  NTABS.forEach(([k,n,h,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.hint=h;b.setAttribute('role','tab');
+    b.className=(k===key?'on':'')+(k==='system'&&$('cbtn').classList.contains('alert')?' al':'');b.setAttribute('aria-selected',k===key);b.onclick=()=>{if(k!==key)fn()};tb.appendChild(b)});
+  if(key==='mine'){const pb=$('pbd');pb.innerHTML='<div id="pfx"><div class="tf3sw" id="psw"></div><div class="seg" id="psr" hidden></div></div><div id="pfb">'+pb.innerHTML+'</div>';
+    const sw=$('psw');MINE.forEach(([k,n,h])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.hint=h;b.className=k===TAB.sub?'on':'';
+      b.onclick=()=>{if(k===TAB.sub)return;TAB.sub=k;openMine()};sw.appendChild(b)})}
+  $('ptabs').hidden=false;
+}
+// one range selector, used wherever a view is scored over a range
+function rangeSeg(sg,cur,pick){
+  sg.innerHTML='';sg.hidden=false;
+  RANGES.forEach(([n,h])=>{const v=h>=43800?0:h,b=document.createElement('button');b.type='button';b.textContent=n;b.className=v===cur()?'on':'';b.dataset.hint=v?'Score the last '+n:'Score everything saved';
+    b.onclick=()=>{if(v===cur())return;[...sg.children].forEach(x=>x.className=x===b?'on':'');pick(v)};sg.appendChild(b)});
+}
+// ---- My forecast › Against others: temperature and feels-like, the four forecasts on the same hours, 1 to 6 h ahead ----
+function vsDraw(tok){
+  PB().innerHTML='<div id="tf3box">'+(tf3Last||'<div class="pnote">Loading the temperature comparison…</div>')+'</div>'+
+    '<div id="ff3box">'+(ff3Last||'<div class="pnote">Loading the feels-like comparison…</div>')+'</div>'+
+    '<div class="pnote" style="margin-top:14px">Tempest against Environment Canada over their longer range is on the Best source tab. The saving lights are on the System tab. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+  loadTf3(tok);loadFf3(tok);sdPreload();
+}
+function openTf(){
+  TAB.sub='vs';
+  const tok=openPop('Station','',true,WAIT,true);
+  tabbed('mine');
+  rangeSeg($('psr'),()=>tfH,v=>{tfH=v;tf3Last='';ff3Last='';TFX.last='';SD.cache={};vsDraw(tok)});
+  SD.cache={};vsDraw(tok);
+}
+// ---- My forecast › Hour by hour: what used to be the separate History test details window ----
+async function loadCompare(tok){
+  try{const r=await fetch('/api/compare?hours='+cmpH,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
+    if(POP.tok===tok)PB().innerHTML=cmpHTML(c)+FOOT()}
+  catch(e){if(POP.tok===tok)PB().innerHTML='<div class="pwait">Can’t reach the Mac mini<br>'+e.message+'</div>'}
+}
+function openCompare(){
+  TAB.sub='hours';
+  const tok=openPop('Station','',true,WAIT,true);
+  tabbed('mine');
+  rangeSeg($('psr'),()=>cmpH,v=>{cmpH=v;PB().innerHTML=WAIT;loadCompare(tok)});
+  loadCompare(tok);
+}
+// ---- Best source: the ranking, then Tempest against Environment Canada over their longer range (was section 3 of Sources) ----
+const TFX={last:''};
+function bsSaving(j){
+  const s=['om','ec','tf'].map(k=>j.src[k]),lb=s.some(x=>x.error)?'r':s.some(x=>!x.runs||(j.now-x.last)>=7200)?'a':'g';
+  return '<div class="cr" style="margin-top:14px"><span class="dot '+lb+'"></span><span class="k">Forecast saving</span><span class="v">'+(lb==='g'?'All three saving · details on the System tab':'Needs a look · see the System tab')+'</span></div>';
+}
+function tfxHTML(c){
+  const T=c.tf,E=c.ec,A=c.all,Bk=c.buckets,K2=['tf','ec'];
+  const since=Math.min(...[T.since,E.since].filter(Boolean));
+  let o='';
+  if(!T.configured)o+='<div class="chc"><div class="cht"><div><h4>Switch it on</h4><div class="chs">One time, on the Mac mini</div></div></div><div class="pnote" style="font-size:14px;margin-top:0">In the folder with <b>tempest_server.py</b>, create a file named <b>tempest_cloud.json</b> containing <b>{"station_id": 12345, "token": "your-token"}</b>. The station number is in the address of your station page on tempestwx.com; a personal token is made under Settings, Data Authorizations. Restart the server, then press Check forecasts now on the System tab. The file stays on the Mac mini and is never uploaded. Once it is on, the server sends your station number and token to WeatherFlow once an hour, nothing else.</div></div>';
+  const foot='<div class="pnote" style="margin-top:14px"><span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+  if(!c.matched)return o+emptyBox('This section fills in after the first hour that both forecasts and your station have covered')+
+    '<div class="pnote">Neither forecast can be fetched for dates in the past, so the comparison starts from the day saving begins'+(isFinite(since)?' ('+dLong(since)+')':'')+' and builds up from there. Fair results need a few weeks; a full year takes a year.</div>'+foot;
+  const bl=g=>g.lo===g.hi?g.lo+' h':g.lo+'–'+g.hi+' h';
+  o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+
+    scoreCards(A,K2,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]])+
+    '<div class="pnote">Lower miss and higher rain right are better. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
+  o+=chartCard('Temperature miss by hours ahead','Average degrees missed, lower is better · small number: hours compared',K2,barsChart(Bk,K2,bl,'Temperature miss by hours ahead, Tempest against Environment Canada'));
+  o+=chartCard('Rain called right by hours ahead','Share of hours where the rain call was right, higher is better',K2,barsChart(Bk,K2,bl,'Rain called right by hours ahead, Tempest against Environment Canada',{suf:'_rain_right',hi:true,top:1,fmt:v=>Math.round(v*100)+'%',ax:v=>Math.round(v*100)+'%'}));
+  if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, all hours ahead',K2,lineChart(c.series,K2,'Average temperature miss per day, Tempest against Environment Canada',{xt:'day',zero:true,dots:true}));
+  return o+'<div class="pnote" style="margin-top:12px">Each pair is made at the same moment: a saved Tempest forecast against the newest Environment Canada forecast already saved then. Only hours where both and your station have a value are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>'+foot;
+}
+function tfxWrap(){
+  return '<div class="ph2" style="margin-top:24px">Tempest vs Environment Canada<small>the two outside forecasts over their longer range: temperature and rain</small></div>'+
+    '<div class="seg" id="tfxseg"></div><div id="tfxbox">'+(TFX.last||'<div class="pnote">Loading…</div>')+'</div>';
+}
+function tfxBind(){const sg=$('tfxseg');if(!sg)return;
+  rangeSeg(sg,()=>tfH,v=>{tfH=v;tf3Last='';ff3Last='';TFX.last='';$('tfxbox').innerHTML='<div class="pnote">Loading…</div>';tfxLoad(POP.tok)})}
+async function tfxLoad(tok){
+  let out;
+  try{const r=await fetch('/api/tfcompare?hours='+tfH,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);out=tfxHTML(await r.json())}
+  catch(e){out='<div class="pnote">This comparison is unavailable: '+e.message+'</div>'}
+  TFX.last=out;if(POP.tok===tok&&$('tfxbox'))$('tfxbox').innerHTML=out;
+}
+function openBest(){
+  const tok=openPop('Station','',true,WAIT,true);
+  tabbed('best');
+  if(BS)renderBest();          // the last ranking shows at once, then refreshes
+  loadBest(tok);tfxLoad(tok);
+}
+// ---- System: connections and data checks, every saving light once, the battery, then Settings ----
+const SYS={hourly:null,feels:null,rec:null,err:{},toSet:false};
+function batteryHTML(j){
+  const B=j.battery,st=BATW[B.status]||BATW.unknown,age=B.t?j.now-B.t:null;
+  return '<div class="ph2" style="margin-top:12px">Station health<small>battery and signal freshness</small></div>'+
+    '<div class="stat"><span class="dot '+st[0]+'"></span>'+st[1]+'<small>'+(B.now==null?'–':B.now.toFixed(2)+' V')+'</small></div>'+
+    '<div class="pnote" style="margin-top:2px">'+st[2]+'. Last reading '+(age==null?'–':ago(age)+' ago')+(B.min7!=null?' · 7-day range '+B.min7.toFixed(2)+'–'+B.max7.toFixed(2)+' V':'')+'. Thresholds follow Tempest’s own power guidance.</div>'+batSVG(B);
+}
+function sysPart(k,html){return SYS[k]?html(SYS[k]):'<div class="pnote">'+(SYS.err[k]?'Couldn’t load this part.':'Loading…')+'</div>'}
+function sysFs(){
+  return '<div class="ph2">Hourly forecast saving<small>used by Best source · green = saving</small></div>'+sysPart('hourly',bsLights)+
+    '<div class="ph2">Feels-like saving<small>used by My forecast · saved every hour</small></div>'+sysPart('feels',ff3Checks);
+}
+function sysBat(){return SYS.rec?batteryHTML(SYS.rec):'<div class="ph2" style="margin-top:12px">Station health<small>battery and signal freshness</small></div>'+sysPart('rec',batteryHTML)}
+function sysGo(){if(!SYS.toSet)return;const el=$('sysseth'),pb=$('pbd');if(el)pb.scrollTop+=el.getBoundingClientRect().top-pb.getBoundingClientRect().top-10}
+['wheel','touchstart','pointerdown','keydown'].forEach(n=>$('pbd').addEventListener(n,()=>{SYS.toSet=false},{passive:true}));
+function openConn(o){
+  const p=openConn0(),tok=POP.tok,crw=$('crw');
+  if(!crw)return p;
+  if(!SYS.hourly&&BS)SYS.hourly=BS;
+  crw.insertAdjacentHTML('afterend','<div id="sysfs">'+sysFs()+'</div>');
+  $('pbd').insertAdjacentHTML('beforeend','<div id="sysbat">'+sysBat()+'</div>'+
+    '<div class="ph2" id="sysseth" style="margin-top:24px">Settings<small>data source and station elevation</small></div><div id="sysset"></div>'+FOOT());
+  renderSettings($('sysset'));
+  if(!lastF)loadForecast();
+  SYS.toSet=!!(o&&o.set);sysGo();[250,900,2500].forEach(ms=>setTimeout(()=>{if(POP.tok===tok)sysGo()},ms));
+  const live=()=>POP.tok===tok&&$('sysfs');
+  const get=(u,k,draw)=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SYS[k]=j;SYS.err[k]=0}).catch(()=>{SYS.err[k]=1}).then(()=>{if(live()){draw();sysGo()}});
+  get('/api/hourly','hourly',()=>{$('sysfs').innerHTML=sysFs()});
+  get('/api/feels3?hours=24&lead=3','feels',()=>{$('sysfs').innerHTML=sysFs()});
+  get('/api/records','rec',()=>{$('sysbat').innerHTML=sysBat()});
+  return p;
+}
+// the gear on both pages opens System at Settings
+$('fgear').onclick=$('hgear').onclick=()=>openConn({set:1});
 </script></body></html>

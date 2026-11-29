@@ -97,14 +97,14 @@ async def run():
         await page.screenshot(path="/tmp/shot_home_ipad.png")
         # forecast page and settings
         await page.click("#fbtn"); await page.wait_for_timeout(1500); await page.click("#fgear"); await page.wait_for_timeout(500)
-        ok("settings: data source panel", await page.locator("#fsetbody .stnp").count() == 1)
+        ok("settings: data source panel", await page.locator("#sysset .stnp").count() == 1)
         await page.screenshot(path="/tmp/shot_settings_live.png")
         # flip force online
-        await page.click("#fsetbody .stnsw"); await page.wait_for_timeout(2500)
+        await page.click("#sysset .stnsw"); await page.wait_for_timeout(2500)
         mode = await page.evaluate("STN.mode"); bar = await page.text_content("#stnbar")
         ok("force online at home", mode == "online" and "forced" in bar, bar)
         await page.screenshot(path="/tmp/shot_settings_forced.png")
-        await page.click("#fsetbody .stnsw"); await page.wait_for_timeout(2500)
+        await page.click("#sysset .stnsw"); await page.wait_for_timeout(2500)
         ok("unforce: back to live", await page.evaluate("STN.mode") == "live")
         ok("home: no page errors", not errs, "; ".join(errs[:3]))
         await page.context.close()
