@@ -52,7 +52,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat,env
 .stnf .set button.dng{color:#ff8a9b;border-color:rgba(255,107,139,.5)}
 .stnm{min-height:20px;margin-top:10px;font-size:14px}
 /* every window starts below the status bar and the notice (Settings and the source-reason window had fixed padding) */
-#fc #fset{position:fixed;padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+html #fset{position:fixed;z-index:25;padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(safe-area-inset-bottom) + 18px)}
 </style>"""
 
@@ -92,5 +92,107 @@ rep("openFromHash();addEventListener('hashchange',openFromHash);",
     "openFromHash();addEventListener('hashchange',openFromHash);\n"
     "addEventListener('stationmode',()=>{load();loadWind();if($('fc').classList.contains('open'))loadForecast();hdotCheck()});")
 rep("fsclose:'Close',", "fsclose:'Close',srcbtn:'Data source: live from the Mac mini or the online copy',")
+
+# ---------------- v1.25: the page behind an open window stops updating; windows open with a fade only ----------------
+rep("border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;animation:pin .18s ease-out}",
+    "border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;animation:pinf .18s ease-out}\n  @keyframes pinf{from{opacity:0}to{opacity:1}}")
+rep("setInterval(()=>{if(!document.hidden)loadForecast()},60000)};",
+    "setInterval(()=>{if(!document.hidden&&!(typeof bgSkip==='function'&&bgSkip()))loadForecast()},60000)};")
+rep("setInterval(()=>{if(!document.hidden)load()},60000);\nsetInterval(rotateQ,15000);",
+    "// v1.25: while a window covers the page, the page behind stops updating (iPad Safari left parts of the window unpainted\n"
+    "// and let the 3-second wind update show through); it catches up the moment the last window closes\n"
+    "const ovOpen=()=>['pop','dp','bd'].some(id=>{const e=$(id);return e&&e.classList.contains('open')})||!!($('gd')&&!$('gd').hidden);\n"
+    "let bgStale=false;const bgSkip=()=>{if(ovOpen()){bgStale=true;return true}return false};\n"
+    "new MutationObserver(()=>{if(bgStale&&!ovOpen()){bgStale=false;load();loadWind()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});\n"
+    "setInterval(()=>{if(!document.hidden&&!bgSkip())load()},60000);\n"
+    "setInterval(()=>{if(!bgSkip())rotateQ()},15000);")
+rep("setInterval(()=>{if(!document.hidden)loadWind()},3000);", "setInterval(()=>{if(!document.hidden&&!bgSkip())loadWind()},3000);")
+
+# ---------------- v1.26: signposts. Nothing moves; everything that opens something now says so ----------------
+import re
+CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+GEAR = re.search(r'id="fgear"[^>]*>(<svg.*?</svg>)', h).group(1)
+CSS126 = """
+/* v1.26: a visible Details button on every chart and on the History test; named header buttons; Why on the Best source rows */
+.dbtn{flex:none;display:inline-flex;align-items:center;gap:1px;height:30px;padding:0 6px 0 11px;border-radius:9px;border:1px solid var(--line);background:#101722;color:var(--tx);font:700 13px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .12s,background .12s}
+.dbtn svg{width:14px;height:14px;color:#f4b942}
+.dbtn:hover{border-color:#f4b942}.dbtn:active{background:#16202e}
+.dbtn:focus-visible{outline:2px solid #f4b942;outline-offset:2px}
+.ch{align-items:center}.ch .ro{margin-left:auto}
+#fc #fbody #tpanel .ph{align-items:center}#tpanel .ph .ps{margin-left:auto}
+.bsr .bsv{margin-left:auto}
+.bsr .bsm{flex:1 1 calc(100% - 58px)}
+.bsw{order:4;flex:none;display:inline-flex;align-items:center;gap:1px;font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.2px}
+.bsw svg{width:13px;height:13px}.bsr:hover .bsw{color:var(--tx)}
+.ibtn.lb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.ibtn.lb svg{width:19px;height:19px}
+.ibtn.q.lb{font-size:19px;line-height:19px}
+.ibtn .cap{font-size:9.5px;line-height:1;font-weight:650;letter-spacing:.1px;color:var(--mut);font-family:inherit}
+.ibtn.lb .hdot{bottom:auto;top:5px;right:5px;width:8px;height:8px}
+.ibtn.lb .rdot{top:16px;right:auto;left:5px;width:8px;height:8px}
+.ibtn.lb .gdot{top:5px;right:5px;width:8px;height:8px}
+#cbtn.lb .gdot,#fstn.lb .gdot{right:auto;left:5px}
+@media(min-width:761px){.hctl .seg button{padding:9px 13px;min-width:50px}}
+"""
+rep("</style></head><body>", CSS126 + "</style></head><body>")
+rep("const KMH=3.6;", "const KMH=3.6;\nconst CHEV='" + CHEV + "';")
+# 1. every chart card: Details button (press and hold still works)
+rep("""<div class="ro" id="ro-'+c.id+'"></div></div><canvas""",
+    """<div class="ro" id="ro-'+c.id+'"></div><button type="button" class="dbtn" data-det="'+c.id+'" data-hint="Open the '+c.title+' details window" aria-label="'+c.title+' details">Details'+CHEV+'</button></div><canvas""")
+rep("$('dpclose').onclick=closeDetail;",
+    "$('dpclose').onclick=closeDetail;\n$('charts').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dbtn');if(b)openDetail(b.dataset.det)});")
+rep("<br>Press and hold a chart for details</div>", "<br>Tap Details on any chart for more, or press and hold it</div>")
+# 2. History test panel on Station Forecast: Details button (press and hold still works)
+rep('<span class="ps">scored every hour · hold for details</span>',
+    """<span class="ps">scored every hour</span><button type="button" class="dbtn" id="tdet" data-hint="Open the full History test breakdown" aria-label="History test details">Details'+CHEV+'</button>""")
+rep("['pointerup','pointercancel'].forEach(n=>fc.addEventListener(n,stop));",
+    "['pointerup','pointercancel'].forEach(n=>fc.addEventListener(n,stop));\n  fc.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tdet'))openCompare()});")
+# 3. Best source rows say they open something
+rep("""<span class="bsv">'+dgF(r.mae)+'</span></button>""", """<span class="bsv">'+dgF(r.mae)+'</span><span class="bsw">Why'+CHEV+'</span></button>""")
+# 4. header buttons carry their names; Settings is on Station History too
+rep('class="ibtn" id="cbtn"', 'class="ibtn lb" id="cbtn"')
+rep('</svg><i class="rdot"></i><i class="hdot" id="hdot">', '</svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="hdot">')
+rep('class="ibtn" id="fstn"', 'class="ibtn lb" id="fstn"')
+rep('</svg><i class="rdot"></i><i class="hdot" id="fhdot">', '</svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="fhdot">')
+rep("""<button class="ibtn q" id="gbtn" type="button" aria-label="User's guide">?</button>""",
+    """<button class="ibtn q lb" id="gbtn" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button>"""
+    '<button class="ibtn lb" id="hgear" type="button" aria-label="Settings" data-hint="Settings: data source and station elevation">' + GEAR + '<span class="cap">Settings</span><i class="gdot"></i></button>')
+rep("""<button class="ibtn q" id="fguide" type="button" aria-label="User's guide">?</button>""",
+    """<button class="ibtn q lb" id="fguide" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button>""")
+rep('class="ibtn" id="fgear"', 'class="ibtn lb" id="fgear"')
+rep('</svg><i class="gdot"></i></button></div></div>', '</svg><span class="cap">Settings</span><i class="gdot"></i></button></div></div>')
+rep("fgear:'Settings',", "fgear:'Settings: data source and station elevation',")
+# 5. the Settings window no longer lives inside the Forecast page, so it opens over either page
+rep('  <div id="fset"><div class="sheet"><div class="fhead"><h2>Settings</h2><button class="xbtn" id="fsclose" type="button">Done</button></div><div id="fsetbody"></div></div></div>\n</div></div>',
+    '</div></div>\n<div id="fset" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet"><div class="fhead"><h2>Settings</h2><button class="xbtn" id="fsclose" type="button" data-hint="Close Settings">Done</button></div><div id="fsetbody"></div></div></div>')
+rep("$('fgear').onclick=()=>{renderSettings();$('fset').classList.add('open')};",
+    "// v1.26: Settings opens over either page; over Station History it also holds the page still behind it\n"
+    "const setOpen=()=>{renderSettings();$('fset').classList.add('open');if(!lastF)loadForecast();\n"
+    "  if(!$('fc').classList.contains('open')&&!document.body.dataset.sov){document.body.dataset.sov=document.body.style.overflow||'-';document.body.style.overflow='hidden'}};\n"
+    "const setClose=()=>{$('fset').classList.remove('open');const v=document.body.dataset.sov;\n"
+    "  if(v){delete document.body.dataset.sov;if(!$('fc').classList.contains('open'))document.body.style.overflow=v==='-'?'':v}};\n"
+    "$('fgear').onclick=setOpen;$('hgear').onclick=setOpen;")
+rep("$('fsclose').onclick=()=>$('fset').classList.remove('open');", "$('fsclose').onclick=setClose;")
+rep("$('fset').addEventListener('click',e=>{if(e.target===$('fset'))$('fset').classList.remove('open')});",
+    "$('fset').addEventListener('click',e=>{if(e.target===$('fset'))setClose()});\naddEventListener('keydown',e=>{if(e.key==='Escape'&&$('fset').classList.contains('open'))setClose()});")
+rep("$('fgear').classList.toggle('alert',f.elevation_m==null);", "['fgear','hgear'].forEach(i=>$(i).classList.toggle('alert',f.elevation_m==null));")
+# the forecast is fetched once at start, so Settings and Station Forecast open with their data already there
+rep("build();load();loadWind();", "build();load();loadWind();loadForecast();")
+# 6. the guide says the same
+rep("Press and hold a chart for its detail window. Pick a range inside it. Tap outside to close.",
+    "Tap Details on a chart, or press and hold it, for its detail window. Pick a range inside it. Tap outside to close.")
+rep("<small>Press and hold</small>", "<small>Tap Details</small>")
+rep("Press and hold the panel for the full breakdown and the comparison with Environment Canada.",
+    "Tap Details on the panel, or press and hold it, for the full breakdown and the comparison with Environment Canada.")
+rep("Enter your station’s elevation so pressure can be judged against sea level. A red dot means it isn’t set yet.",
+    "On both pages. Choose the data source, and enter your station’s elevation so pressure can be judged against sea level. A red dot means the elevation isn’t set yet.")
+rep("Tap a source for why it ranks there (including how it does near term versus a day out).", "Tap a source (Why) for why it ranks there (including how it does near term versus a day out).")
+# guide samples of the named buttons match the real ones
+rep('<span class="ibtn q">?</span>', '<span class="ibtn q lb">?<span class="cap">Guide</span></span>')
+h, n = re.subn(r'(<span class="ibtn (?:alert|rt))(">)(<svg.*?</svg>)(<i class="(?:gdot|rdot)"></i>\s*</span></div><div class="gx"><b>(Station window|Rain test tab|Settings)</b>)',
+               lambda m: m.group(1) + ' lb' + m.group(2) + m.group(3) + '<span class="cap">' + ('Settings' if m.group(5) == 'Settings' else 'Station') + '</span>' + m.group(4), h, flags=re.S)
+if n != 3:
+    sys.exit("expected 3 guide button samples, found %d" % n)
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")
