@@ -125,7 +125,7 @@ async def run():
         r = await page.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(async r=>[r.status,(await r.json()).error])")
         ok("away: changes refused (read-only)", r[0] == 503 and "read-only" in r[1], str(r))
         # health window
-        await page.click("#cbtn"); await page.wait_for_timeout(4000)
+        await page.click("#cbtn"); await page.wait_for_timeout(1500); await page.click("#ptab button:nth-child(5)"); await page.wait_for_timeout(4000)
         txt = await page.inner_text("#crw")
         ok("away: health shows online copy", "Online copy · pushed" in txt and "Last copy" in txt, txt[:300].replace("\n", " | "))
         await page.screenshot(path="/tmp/shot_away_health.png")
@@ -175,8 +175,8 @@ async def run():
             await page.wait_for_function("document.querySelector('#card-temp')", timeout=20000); await page.wait_for_timeout(500)
             js = '''async()=>{const bb=document.getElementById('stnbar').getBoundingClientRect().bottom,out={};
               const t=(k,sel)=>{const e=document.querySelector(sel);out[k]=e?Math.round(e.getBoundingClientRect().top-bb):null};
-              $('fbtn').click();await new Promise(r=>setTimeout(r,400));$('fgear').click();await new Promise(r=>setTimeout(r,300));t('settings','#fset .sheet');
-              $('fset').classList.remove('open');$('fclose').click();
+              $('fbtn').click();await new Promise(r=>setTimeout(r,400));$('fgear').click();await new Promise(r=>setTimeout(r,300));t('settings','#pop .pw');
+              document.getElementById('pop').classList.remove('open');$('fclose').click();
               $('cbtn').click();await new Promise(r=>setTimeout(r,800));t('station window','#pop .pw');document.getElementById('pop').classList.remove('open');
               $('gbtn').click();await new Promise(r=>setTimeout(r,300));t('guide','#gd .gc');$('gdx').click();
               document.getElementById('bd').style.display='flex';document.getElementById('bdc').innerHTML='<div style=height:900px></div>';t('source reason','#bd .bc');document.getElementById('bd').style.display='';

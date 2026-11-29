@@ -128,10 +128,19 @@
       return resp(200,await withSignal(getFile(snapName(url)),opt&&opt.signal));
     }catch(e){if(e.name==='AbortError')throw e;return resp(503,{error:e.message})}
   }
+  function remembered(){                                 // v1.29: the views behind the remembered ranges, so they open without a wait
+    const out=[];
+    try{const h=+localStorage.getItem('station.range.history');if([720,8760,43800].includes(h))out.push('/api/history?hours='+h,'/api/sun?hours='+h);
+      const s=localStorage.getItem('station.range.window'),w=s===null||s===''?0:+s;
+      if([0,24,168,720,8760].includes(w))out.push('/api/tf3?hours='+w+'&lead=3','/api/feels3?hours='+w+'&lead=3','/api/compare?hours='+w,'/api/tf3?hours='+w+'&lead=3&src=all','/api/feels3?hours='+w+'&lead=3&src=all');
+    }catch(e){}
+    return out;
+  }
   function preload(){                                    // the views every visit opens, fetched before the page asks
     ['/api/ping','/api/stats','/api/wind','/api/forecast','/api/history?hours=24','/api/sun?hours=24','/api/raintest?lite=1',
      '/api/settings','/api/hourly','/api/raincheck','/api/tfcompare?hours=24','/api/history?hours=168','/api/sun?hours=168',
      '/api/records','/api/backtest','/api/raintest']
+      .concat(remembered())
       .forEach(u=>getFile(snapName(u)).catch(()=>{}));
   }
 

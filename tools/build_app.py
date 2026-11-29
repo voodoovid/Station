@@ -406,5 +406,182 @@ rep("<span>Forecasts tab, Sources. Compares", "<span>My forecast tab, Against ot
 rep("its saving lights are on the Health tab.", "its saving lights are on the System tab.")
 rep("On both pages. Choose the data source, and enter your station’s elevation", "On both pages. Opens the System tab at Settings: choose the data source, and enter your station’s elevation")
 
+# ---------------- v1.29: calmer screens. A one-line verdict first, one remembered range per window, small print behind "About this" ----------------
+CSS129 = """
+/* v1.29: verdict line at the top of a screen; About this folds the small print away */
+.vl{display:flex;align-items:flex-start;gap:12px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:#101722;margin:2px 0 12px}
+.vl>.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px;background:#6b7a90}
+.vl>.dot.g{background:#2fd17c}.vl>.dot.a{background:#f5c542}.vl>.dot.r{background:#ff5a6e}
+.vl.g{border-color:#1f6b50;background:#10261f}.vl.a{border-color:#7a6320;background:#262011}.vl.r{border-color:#7a2b3b;background:#2a1419}
+.vl>div{flex:1;min-width:0}
+.vl b{display:block;font-size:17px;line-height:1.3;font-weight:700;color:var(--tx)}
+.vl span.t{display:block;color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:3px}
+#dpb .vl{margin:0 0 6px}
+#crw .vl{margin-top:12px}
+.abt{margin:6px 0 2px}
+.abb{display:inline-flex;align-items:center;gap:1px;min-height:34px;padding:0 6px 0 0;border:0;background:none;color:var(--mut);font:650 13px/1 inherit;font-family:inherit;letter-spacing:.1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.abb svg{width:13px;height:13px;color:#f4b942;transition:transform .15s}
+.abb[aria-expanded="true"]{color:var(--tx)}.abb[aria-expanded="true"] svg{transform:rotate(90deg)}
+.abb:hover{color:var(--tx)}.abb:focus-visible{outline:2px solid #f4b942;outline-offset:2px;border-radius:6px}
+.abx[hidden]{display:none}
+.abx{padding:0 0 6px}.abx .pnote{margin-top:0}.abx .pnote+.pnote{margin-top:8px}
+"""
+rep("</style></head><body>", CSS129 + "</style></head><body>")
+
+# 1. one remembered range per window. Station History (and its chart details) keeps its own; the Station window keeps one for every tab
+rep("let hours=24,data=[],cursor=null;",
+    "let hours=(()=>{try{const v=+localStorage.getItem('station.range.history');return [24,168,720,8760,43800].includes(v)?v:24}catch(e){return 24}})(),data=[],cursor=null;")
+rep("  if(h===hours)return;hours=h;cursor=null;", "  if(h===hours)return;hours=h;cursor=null;try{localStorage.setItem('station.range.history',String(h))}catch(e){}")
+
+# 2. verdict lines
+rep("""  return '<div class="cv"><span class="dot '+head[0]+'"></span>'+head[1]+'</div>'+""", "  const nt=wait?[]:rs.filter(r=>r.s==='a'||r.s==='r').map(r=>r.k);\n  return VL(head[0],head[1],nt.length?'Worth a look: '+nt.join(' · '):'')+")
+rep("""  $('dpb').innerHTML='<div class="dnote">Graphics use the range picked above ('+rl+'). Pick a longer range for a wider picture; the main page follows it.</div>'+""",
+    """  $('dpb').innerHTML=detVerdict(D.id,c)+'<div class="pnote ab">Graphics use the range picked above ('+rl+'). Pick a longer range for a wider picture; the main page follows it, and the app remembers it.</div>'+""")
+rep("if(POP.tok===tok)PB().innerHTML=cmpHTML(c)+FOOT()}", "if(POP.tok===tok)PB().innerHTML=cmpVerdict(c)+cmpHTML(c)+FOOT()}")
+rep("""  PB().innerHTML='<div id="tf3box">'+(tf3Last||""", """  PB().innerHTML='<div id="vsv">'+VSV.last+'</div><div id="tf3box">'+(tf3Last||""")
+rep("tf3Last=tf3HTML(c);const b=$('tf3box');if(POP.tok===tok&&b)b.innerHTML=tf3Last}",
+    "tf3Last=tf3HTML(c);VSV.last=vsVerdict(c);const b=$('tf3box');if(POP.tok===tok&&b){b.innerHTML=tf3Last;const v=$('vsv');if(v)v.innerHTML=VSV.last}}")
+rep("  const j=BS,n=j.temp.n;let o='';", "  const j=BS,n=j.temp.n;let o=bsVerdict(j);")
+rep("""    '<div id="rtw"><div class="rtc"><div class="rth"><span><span class="y">Rain</span> test</span></div><p>Loading…</p></div></div>'+""",
+    """    '<div id="rnv"></div><div id="rtw"><div class="rtc"><div class="rth"><span><span class="y">Rain</span> test</span></div><p>Loading…</p></div></div>'+""")
+rep("if(POP.tok!==tok)return;$('rnw').innerHTML=rainTodayHTML(j);", "if(POP.tok!==tok)return;$('rnw').innerHTML=rainTodayHTML(j);{const rv=$('rnv');if(rv)rv.innerHTML=rainVerdict(j)}")
+rep("  // week on week\n  const a=C.this,b=C.prev;", "  o+=recVerdict(j);\n  // week on week\n  const a=C.this,b=C.prev;")
+
+# 3. small print: explanations get the "ab" mark and are folded behind About this; status lines and empty-state notes stay in view
+for old, cnt in (('<div class="pnote">Rain since midnight in mm. ', 1),
+                 ('<div class="pnote">Rain in mm. Station readings saved since ', 1),
+                 ('<div class="pnote">Rain called right: the 50% line, same as the main panel.', 1),
+                 ('<div class="pnote">Each row is one saved forecast.', 1),
+                 ('<div class="pnote">Bars: average degrees each forecast missed by', 1),
+                 ("""<div class="pnote">'+E.matched+' comparisons in total""", 1),
+                 ('<div class="pnote">Lower miss is better. Bias: plus means that forecast ran warmer', 1),
+                 ('<div class="pnote">Each forecast is scored against the temperature your station measured', 1),
+                 ('<div class="pnote">Lower miss is better. Bias: plus means that forecast felt warmer', 1),
+                 ('<div class="pnote">Your station’s feels-like is worked out', 1),
+                 ('<div class="pnote">Lower miss and higher rain right are better.', 2),
+                 ('<div class="pnote" style="margin-top:12px">Each pair is made at the same moment', 2),
+                 ('<div class="pnote" style="margin-top:14px">Each row is one forecast: the hour it was for', 1),
+                 ('<div class="pnote">Green marks the closest source that day.', 1),
+                 ('<div class="pnote">For each lead, a source is scored on the newest forecast', 1),
+                 ('<div class="pnote">Pressure is station pressure.', 1)):
+    rep(old, old.replace('class="pnote"', 'class="pnote ab"'), cnt)
+rep("""over at least about 150 scored hours. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';""", """over at least about 150 scored hours.</div>'+FOOT();""")
+rep("""<div class="pnote" style="margin-top:14px">The learning forecast only drives the live forecast when this test is green: temperature""",
+    """<div class="pnote ab">The learning forecast only drives the live forecast when this test is green: temperature""")
+rep("""    '<div class="pnote" style="margin-top:14px">Tempest against Environment Canada over their longer range is on the Best source tab. The saving lights are on the System tab. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';""",
+    """    '<div class="pnote ab">Tempest against Environment Canada over their longer range is on the Best source tab. The saving lights are on the System tab.</div>'+FOOT();""")
+rep("""', since '+dDay(j.temp.since)+'. Every hour is checked against each source’s forecast from 1, 2, … up to 24 hours before, against what this station measured, all three on identical hours. Tap a source to see why.</div>';""",
+    """', since '+dDay(j.temp.since)+'. Tap a source to see why.</div>';""")
+rep('<div class="pnote ab">For each lead, a source is scored on the newest forecast',
+    '<div class="pnote ab">Every hour is checked against each source’s forecast from 1, 2, … up to 24 hours before, against what this station measured, all three on identical hours. For each lead, a source is scored on the newest forecast')
+
+JS129 = r"""
+// ---------------- v1.29: calmer screens ----------------
+// Each screen opens with a one-line verdict; each window keeps one range and remembers it; explanations fold behind About this.
+function VL(s,b,t){return '<div class="vl'+(s&&s!=='w'?' '+s:'')+'">'+(s?'<span class="dot '+s+'"></span>':'')+'<div><b>'+b+'</b>'+(t?'<span class="t">'+t+'</span>':'')+'</div></div>'}
+// ---- the Station window's one range: every tab and the score details follow it, and it is remembered ----
+const VSV={last:''};
+function winRange(v){tfH=cmpH=v;SD.h=v;tf3Last='';ff3Last='';TFX.last='';VSV.last='';SD.cache={};try{localStorage.setItem('station.range.window',String(v))}catch(e){}}
+try{const s=localStorage.getItem('station.range.window'),v=+s;if(s!==null&&s!==''&&[0,24,168,720,8760].includes(v))tfH=cmpH=v}catch(e){}
+function rangeSeg(sg,cur,pick){
+  sg.innerHTML='';sg.hidden=false;
+  RANGES.forEach(([n,h])=>{const v=h>=43800?0:h,b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.r=v;b.className=v===tfH?'on':'';b.dataset.hint=v?'Score the last '+n:'Score everything saved';
+    b.onclick=()=>{if(v===tfH)return;winRange(v);[...sg.children].forEach(x=>x.className=x===b?'on':'');pick(v)};sg.appendChild(b)});
+}
+// a range picked inside the score details is the window's range too: the view underneath follows it
+$('bdc').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-sdr]');if(!b||!$('sdb'))return;const v=+b.dataset.sdr;if(v===tfH)return;
+  tfH=cmpH=v;tf3Last='';ff3Last='';TFX.last='';VSV.last='';try{localStorage.setItem('station.range.window',String(v))}catch(_){}
+  ['psr','tfxseg'].forEach(id=>{const sg=$(id);if(sg)[...sg.children].forEach(x=>x.className=+x.dataset.r===v?'on':'')});
+  if($('tf3box'))vsDraw(POP.tok);
+  if($('tfxbox')){$('tfxbox').innerHTML='<div class="pnote">Loading…</div>';tfxLoad(POP.tok)}});
+const winTxt=()=>tfH?'the last '+(RANGES.find(r=>r[1]===tfH)||[''])[0]:'everything saved';
+// ---- verdicts ----
+function vsVerdict(c){
+  if(!c.matched)return VL('w','No verdict yet','It appears after the first hour that all four forecasts and your station have covered.');
+  const A=c.all,nm=k=>'<span style="color:'+SRC[k][1]+'">'+SRC[k][0]+'</span>';
+  const rk=K3.map(k=>[k,A[k+'_mae']]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);if(!rk.length)return '';
+  const own=k=>k==='lrn'||k==='loc',top=rk[0],mi=rk.findIndex(x=>own(x[0])),mine=rk[mi];
+  const b=own(top[0])?nm(top[0])+' is the closest on temperature, missing by '+dgF(top[1])+' on average':
+    nm(top[0])+' is the closest on temperature ('+dgF(top[1])+')'+(mine?'; your best, '+nm(mine[0])+', is '+ordW(mi+1)+' at '+dgF(mine[1]):'');
+  return VL(own(top[0])?'g':'a',b,c.matched.toLocaleString()+' hours compared, 1 to 6 hours ahead · '+winTxt()+(c.matched<300?' · early days':''));
+}
+function cmpVerdict(c){
+  const L=(c.leads||[]).filter(x=>x.n&&x.temp_mae!=null);
+  if(!L.length)return VL('w','No hours scored yet','A forecast is saved every hour and scored once that hour has passed.');
+  const n=L.reduce((a,x)=>a+x.n,0),mae=L.reduce((a,x)=>a+x.temp_mae*x.n,0)/n,rr=L.reduce((a,x)=>a+x.rain_right*x.n,0)/n;
+  const E=c.ec&&c.ec.matched?c.ec.leads.filter(x=>x.matched&&x.mine.temp_mae!=null&&x.ec.temp_mae!=null):[],w=E.filter(x=>x.mine.temp_mae<x.ec.temp_mae).length;
+  const f=L[0],l=L[L.length-1];
+  return VL(E.length?(w*2>=E.length?'g':'a'):'w','Your forecast misses by ±'+mae.toFixed(1)+'° on average and calls rain right '+Math.round(rr*100)+'% of the time',
+    (E.length?'Closer than Environment Canada on temperature at '+w+' of the '+E.length+' hours ahead · ':'')+
+    (f===l?f.lead+' h ahead ±'+f.temp_mae.toFixed(1)+'°':f.lead+' h ahead ±'+f.temp_mae.toFixed(1)+'°, '+l.lead+' h ahead ±'+l.temp_mae.toFixed(1)+'°')+' · '+winTxt());
+}
+function bsVerdict(j){
+  const n=j.temp.n,t=j.temp.rank[0],f=j.feels&&j.feels.rank[0];if(!n||!t)return '';
+  const nm=k=>'<span style="color:'+BSN[k][1]+'">'+BSN[k][0]+'</span>';
+  const b=f&&f.k===t.k?nm(t.k)+' is the best outside forecast here, for temperature ('+dgF(t.mae)+') and feels like ('+dgF(f.mae)+')':
+    'Best here: '+nm(t.k)+' for temperature ('+dgF(t.mae)+')'+(f?', '+nm(f.k)+' for feels like ('+dgF(f.mae)+')':'');
+  return VL(n<14?'a':'g',b,j.temp.hours.toLocaleString()+' hours over '+n+' day'+(n===1?'':'s')+', scored 1 to 24 hours ahead'+(n<14?' · early days, so the order can still change':''));
+}
+function rainVerdict(j){
+  if(!j.setup)return VL('a','Nothing to check the rain against yet','Tempest online isn’t set up.');
+  if(j.online_n==null||(j.err&&!j.online_n))return VL('a','Today’s rain can’t be compared right now',j.err||'No online readings yet');
+  const a=j.station_mm,b=j.online_mm,gap=Math.abs(a-b),ok=gap<=Math.max(0.3,Math.max(a,b)*0.05),mm=v=>v.toFixed(1)+' mm';
+  const T=j.totals,all=T&&T.rows&&T.rows.length?T.rows[T.rows.length-1]:null;
+  const hd=a<0.05&&b<0.05?'No rain today on Station or Tempest online':ok?'Today’s rain agrees: Station '+mm(a)+', Tempest online '+mm(b):'Today’s rain differs: Station '+mm(a)+', Tempest online '+mm(b);
+  return VL(ok?'g':'a',hd,all&&all.online>0?'Everything saved: Station '+mm(all.station)+' against '+mm(all.online)+' online, so Station reads ×'+(all.station/all.online).toFixed(2):'');
+}
+function recVerdict(j){
+  const a=j.compare&&j.compare.this,b=j.compare&&j.compare.prev;
+  if(!a||!b)return VL('','Records since '+(j.first?dLong(j.first):'logging began'),'The week-on-week comparison needs about two weeks of readings.');
+  const dT=a.tavg-b.tavg,dR=a.rain-b.rain;
+  return VL('','This week is '+(Math.abs(dT)<0.05?'as warm as last week':Math.abs(dT).toFixed(1)+'° '+(dT>0?'warmer':'colder')+' than last week')+', with '+
+    (Math.abs(dR)<0.05?'the same rain':Math.abs(dR).toFixed(1)+' mm '+(dR>0?'more':'less')+' rain'),
+    'The last 7 days averaged '+a.tavg.toFixed(1)+' °C with '+a.rain.toFixed(1)+' mm of rain · records since '+(j.first?dLong(j.first):'logging began'));
+}
+function detVerdict(id,c){
+  if(!c||c.n<2)return '';
+  const d=c.d,L=c.L,rg={24:'the last 24 hours',168:'the last 7 days',720:'the last 30 days',8760:'the last year',43800:'all saved history'}[hours]||'this range';
+  const hi=f=>d.reduce((m,r)=>{const v=f(r);return v!=null&&v>m?v:m},-Infinity),lo=f=>d.reduce((m,r)=>{const v=f(r);return v!=null&&v<m?v:m},Infinity),f1=v=>(+v).toFixed(1),f0=v=>String(Math.round(v));
+  let b='',t='';
+  if(id==='temp'){b=f1(L.temp)+' °C now';t='Low '+f1(lo(r=>r.tmin!=null?r.tmin:r.temp))+' °C, high '+f1(hi(r=>r.tmax!=null?r.tmax:r.temp))+' °C over '+rg}
+  else if(id==='wind'){b='Wind '+f0(L.avg*KMH)+' km/h now, gusting '+f0(L.gust*KMH)+' km/h';t='Strongest gust '+f0(hi(r=>r.gust)*KMH)+' km/h over '+rg}
+  else if(id==='rain'){const tot=d.reduce((a,r)=>a+(r.rain||0),0),wet=c.byHour(r=>r.rain||0).filter(h=>h[1]>=0.1).length;
+    b=tot<0.05?'No rain over '+rg:f1(tot)+' mm of rain over '+rg;t=tot<0.05?'':wet+' hour'+(wet===1?'':'s')+' with rain'}
+  else if(id==='rh'){b='Humidity '+f0(L.rh)+'% now';t='Between '+f0(lo(r=>r.rh))+'% and '+f0(hi(r=>r.rh))+'% over '+rg}
+  else if(id==='pressure'){const p=c.at(10800),df=p?L.pressure-p.pressure:null;
+    b=f1(L.pressure)+' hPa now'+(df===null?'':Math.abs(df)<0.5?', steady':df>0?', rising':', falling');
+    t=(df===null||Math.abs(df)<0.5?'':(df>0?'Up ':'Down ')+f1(Math.abs(df))+' hPa in 3 hours · ')+'Between '+f1(lo(r=>r.pressure))+' and '+f1(hi(r=>r.pressure))+' hPa over '+rg}
+  else if(id==='sun'){b='UV index '+f1(L.uv)+' now';t='Peak '+f1(hi(r=>r.uv))+' over '+rg}
+  else if(id==='solar'){b=f0(L.solar)+' W/m² of sunlight now';t='Peak '+f0(hi(r=>r.solar))+' W/m² over '+rg}
+  else if(id==='light'){const n=d.reduce((a,r)=>a+(r.lcount||0),0);b=n?n.toLocaleString()+' lightning strike'+(n===1?'':'s')+' over '+rg:'No lightning over '+rg}
+  return b?VL('',b,t):'';
+}
+// ---- About this: explanations marked "ab" are folded away wherever a window draws them; an opened one stays open while the app is open ----
+const ABO=new Set();
+function abFold(root){
+  root.querySelectorAll('.pnote.ab').forEach(n=>{
+    if(n.parentElement.classList.contains('abx'))return;
+    let box=n.previousElementSibling;
+    if(!(box&&box.classList.contains('abt'))){
+      box=document.createElement('div');box.className='abt';box.dataset.k=n.textContent.replace(/[\d.,]+/g,'#').slice(0,60);
+      const on=ABO.has(box.dataset.k);
+      box.innerHTML='<button type="button" class="abb" aria-expanded="'+on+'" data-hint="Show or hide the explanation of this part">About this'+CHEV+'</button><div class="abx"'+(on?'':' hidden')+'></div>';
+      n.parentNode.insertBefore(box,n)}
+    box.lastChild.appendChild(n)});
+}
+['pbd','dpb','bdc'].forEach(id=>{const el=$(id);if(!el)return;new MutationObserver(()=>abFold(el)).observe(el,{childList:true,subtree:true})});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.abb');if(!b)return;
+  const x=b.nextElementSibling,open=x.hidden;x.hidden=!open;b.setAttribute('aria-expanded',String(open));const k=b.parentElement.dataset.k;open?ABO.add(k):ABO.delete(k)});
+"""
+rep("</script></body></html>", JS129 + "</script></body></html>")
+
+# 4. the guide says the same
+rep("<b>Range</b><span>From 24 hours up to all saved history. Charts refresh every minute.</span>",
+    "<b>Range</b><span>From 24 hours up to all saved history. Charts refresh every minute. The app remembers the range you pick: one for Station History and its chart details, and one for the whole Station window.</span>")
+rep("for its detail window. Pick a range inside it. Tap outside to close.", "for its detail window. It opens with a one-line summary. Pick a range inside it; the main page follows. Tap outside to close.")
+rep("Tap a tab to switch without closing. The button’s dot shows the last check.",
+    "Tap a tab to switch without closing. Each tab opens with a one-line verdict, and the explanations are folded behind About this: tap it to read them. A range picked on one tab is used on every tab. The button’s dot shows the last check.")
+
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")

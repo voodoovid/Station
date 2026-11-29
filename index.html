@@ -46,7 +46,7 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
    the token are stored only in this browser. */
 (function(){
   'use strict';
-  const APP_V='v1.28', SRV_NEED='v1.20';
+  const APP_V='v1.29', SRV_NEED='v1.20';
   const API='https://api.github.com/repos/voodoovid/logs', BRANCH='live', PORT=8124;
   const K_ADDR='station.macAddr', K_TOK='station.githubToken', K_OLD='remoteTest.githubToken', K_FORCE='station.forceOnline';
   const PROBE_MS=1800, WATCH_MS=4000, MAN_MS=60000, RECHECK_MS=60000;
@@ -168,10 +168,19 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
       return resp(200,await withSignal(getFile(snapName(url)),opt&&opt.signal));
     }catch(e){if(e.name==='AbortError')throw e;return resp(503,{error:e.message})}
   }
+  function remembered(){                                 // v1.29: the views behind the remembered ranges, so they open without a wait
+    const out=[];
+    try{const h=+localStorage.getItem('station.range.history');if([720,8760,43800].includes(h))out.push('/api/history?hours='+h,'/api/sun?hours='+h);
+      const s=localStorage.getItem('station.range.window'),w=s===null||s===''?0:+s;
+      if([0,24,168,720,8760].includes(w))out.push('/api/tf3?hours='+w+'&lead=3','/api/feels3?hours='+w+'&lead=3','/api/compare?hours='+w,'/api/tf3?hours='+w+'&lead=3&src=all','/api/feels3?hours='+w+'&lead=3&src=all');
+    }catch(e){}
+    return out;
+  }
   function preload(){                                    // the views every visit opens, fetched before the page asks
     ['/api/ping','/api/stats','/api/wind','/api/forecast','/api/history?hours=24','/api/sun?hours=24','/api/raintest?lite=1',
      '/api/settings','/api/hourly','/api/raincheck','/api/tfcompare?hours=24','/api/history?hours=168','/api/sun?hours=168',
      '/api/records','/api/backtest','/api/raintest']
+      .concat(remembered())
       .forEach(u=>getFile(snapName(u)).catch(()=>{}));
   }
 
@@ -825,34 +834,52 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
 #tfxseg{margin:0 0 10px}
 @media(max-width:760px){#tfxseg button{flex:1;min-width:0;padding:9px 0}}
 #psw button{white-space:nowrap}
+
+/* v1.29: verdict line at the top of a screen; About this folds the small print away */
+.vl{display:flex;align-items:flex-start;gap:12px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:#101722;margin:2px 0 12px}
+.vl>.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px;background:#6b7a90}
+.vl>.dot.g{background:#2fd17c}.vl>.dot.a{background:#f5c542}.vl>.dot.r{background:#ff5a6e}
+.vl.g{border-color:#1f6b50;background:#10261f}.vl.a{border-color:#7a6320;background:#262011}.vl.r{border-color:#7a2b3b;background:#2a1419}
+.vl>div{flex:1;min-width:0}
+.vl b{display:block;font-size:17px;line-height:1.3;font-weight:700;color:var(--tx)}
+.vl span.t{display:block;color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:3px}
+#dpb .vl{margin:0 0 6px}
+#crw .vl{margin-top:12px}
+.abt{margin:6px 0 2px}
+.abb{display:inline-flex;align-items:center;gap:1px;min-height:34px;padding:0 6px 0 0;border:0;background:none;color:var(--mut);font:650 13px/1 inherit;font-family:inherit;letter-spacing:.1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.abb svg{width:13px;height:13px;color:#f4b942;transition:transform .15s}
+.abb[aria-expanded="true"]{color:var(--tx)}.abb[aria-expanded="true"] svg{transform:rotate(90deg)}
+.abb:hover{color:var(--tx)}.abb:focus-visible{outline:2px solid #f4b942;outline-offset:2px;border-radius:6px}
+.abx[hidden]{display:none}
+.abx{padding:0 0 6px}.abx .pnote{margin-top:0}.abx .pnote+.pnote{margin-top:8px}
 </style></head><body><div class="wrap">
 <header>
-  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.28</small></h1><div class="sub" id="sub">Loading…</div></div>
+  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.29</small></h1><div class="sub" id="sub">Loading…</div></div>
   <button class="fbtn" id="fbtn" aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><div class="hctl"><button class="ibtn lb" id="cbtn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="hdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="gbtn" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="hgear" type="button" aria-label="Settings" data-hint="Settings: data source and station elevation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button><div class="seg" id="seg"></div></div>
 </header>
 <div class="tiles" id="tiles"></div>
 <div id="charts"></div>
-<div class="ver"><span class="y">Amankenzie</span> Local History v1.28 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
+<div class="ver"><span class="y">Amankenzie</span> Local History v1.29 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
 </div>
 <div id="fc" role="dialog" aria-label="Station forecast"><div class="wrap">
-  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.28</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
+  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.29</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
   <button class="fbtn" id="fclose" type="button" aria-label="To Station History"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">History</b></span></button>
   <div class="fbar"><button class="ibtn lb" id="fstn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="fhdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="fguide" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="fgear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button></div></div>
   <div id="fbody"><div class="wait">Loading…</div></div>
-  <div class="ver"><span class="y">Amankenzie</span> Local History v1.28<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
+  <div class="ver"><span class="y">Amankenzie</span> Local History v1.29<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
 </div></div>
 <div id="fset" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet"><div class="fhead"><h2>Settings</h2><button class="xbtn" id="fsclose" type="button" data-hint="Close Settings">Done</button></div><div id="fsetbody"></div></div></div>
-<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.28</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
+<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.29</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
 <div id="gd" hidden role="dialog" aria-modal="true" aria-labelledby="gdt"><div class="gc">
-  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.28</p></div><button id="gdx" type="button">Done</button></div>
+  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.29</p></div><button id="gdx" type="button">Done</button></div>
   <div class="gb">
     <div class="gs">Both pages</div>
     <div class="gi"><div class="gv"><div class="fbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></div></div><div class="gx"><b>Switch pages</b><span>Jump between Station History and Station Forecast. The other page has the matching button.</span></div></div>
     <div class="gi"><div class="gv"><span class="ibtn q lb">?<span class="cap">Guide</span></span></div><div class="gx"><b>Guide</b><span>Reopens this guide.</span></div></div>
     <div class="gs">Station History</div>
-    <div class="gi"><div class="gv"><div class="seg"><button class="on">24h</button><button>7d</button><button>30d</button><button>1y</button><button>All</button></div></div><div class="gx"><b>Range</b><span>From 24 hours up to all saved history. Charts refresh every minute.</span></div></div>
-    <div class="gi"><div class="gv"><div class="mc"><svg viewBox="0 0 160 36" preserveAspectRatio="none"><polyline fill="none" stroke="#ff8a4c" stroke-width="2.5" stroke-linejoin="round" points="2,26 20,22 38,24 56,14 74,16 92,8 110,12 128,6 158,10"/></svg><small>Tap Details</small></div></div><div class="gx"><b>Chart details</b><span>Tap Details on a chart, or press and hold it, for its detail window. Pick a range inside it. Tap outside to close.</span></div></div>
-    <div class="gi"><div class="gv"><span class="ibtn alert lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="gdot"></i></span></div><div class="gx"><b>Station window</b><span>The Station button opens the same window on both pages. Its five tabs each answer one question: My forecast (how accurate is it?), Best source (which outside forecast is best here?), Rain check (is the rain right?), Records, and System (is everything working?). Tap a tab to switch without closing. The button’s dot shows the last check. A red dot on the left (and on the System tab) means the battery is low.</span></div></div>
+    <div class="gi"><div class="gv"><div class="seg"><button class="on">24h</button><button>7d</button><button>30d</button><button>1y</button><button>All</button></div></div><div class="gx"><b>Range</b><span>From 24 hours up to all saved history. Charts refresh every minute. The app remembers the range you pick: one for Station History and its chart details, and one for the whole Station window.</span></div></div>
+    <div class="gi"><div class="gv"><div class="mc"><svg viewBox="0 0 160 36" preserveAspectRatio="none"><polyline fill="none" stroke="#ff8a4c" stroke-width="2.5" stroke-linejoin="round" points="2,26 20,22 38,24 56,14 74,16 92,8 110,12 128,6 158,10"/></svg><small>Tap Details</small></div></div><div class="gx"><b>Chart details</b><span>Tap Details on a chart, or press and hold it, for its detail window. It opens with a one-line summary. Pick a range inside it; the main page follows. Tap outside to close.</span></div></div>
+    <div class="gi"><div class="gv"><span class="ibtn alert lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="gdot"></i></span></div><div class="gx"><b>Station window</b><span>The Station button opens the same window on both pages. Its five tabs each answer one question: My forecast (how accurate is it?), Best source (which outside forecast is best here?), Rain check (is the rain right?), Records, and System (is everything working?). Tap a tab to switch without closing. Each tab opens with a one-line verdict, and the explanations are folded behind About this: tap it to read them. A range picked on one tab is used on every tab. The button’s dot shows the last check. A red dot on the left (and on the System tab) means the battery is low.</span></div></div>
     <div class="gi"><div class="gv"><span class="mp"><i class="dot g"></i><i class="dot a"></i><i class="dot r"></i></span></div><div class="gx"><b>System tab</b><span>The Station button’s small dot shows the last check: green working, amber worth a look, red can’t reach the Mac mini or no recent reading. Connections: red means something can’t be reached; amber means versions differ, so close and reopen the app. Every forecast-saving light is here, with one Check forecasts now button, followed by the battery and Settings (data source and station elevation). Data checks never turn the result red: amber means repeat readings (ignored in every total) or today’s rain differs from Tempest online.</span></div></div>
     <div class="gi"><div class="gv"><div class="bsr first" style="--rc:#ff9f6b;width:150px;pointer-events:none"><span class="bsn">1</span><span class="bsm">Open-Meteo GEM</span></div></div><div class="gx"><b>Best source tab</b><span>Ranks Open-Meteo GEM, Environment Canada and Tempest online hour by hour: every finished hour is checked against each one’s forecast from 1 up to 24 hours before, against what your station measured. Temperature and Feels Like sit in two columns, best first, all time, with a day-by-day table below. Tap a source (Why) for why it ranks there (including how it does near term versus a day out). Below the ranking: Tempest against Environment Canada over their longer range. The saving lights are on the System tab.</span></div></div>
     <div class="gi"><div class="gv"><span class="ibtn rt lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i></span></div><div class="gx"><b>Rain check tab</b><span>With today’s rain hour by hour against Tempest online. Pick a start time and empty your manual gauge then; Station and Tempest online both count from 0. To finish, enter the gauge’s rain and tap Stop: it shows how far each is from the gauge. A yellow dot on the Station button means a test is scheduled or running.</span></div></div>
@@ -871,7 +898,7 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
 <div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pw"><div class="pwh"><div><h2 id="pt"></h2><div class="sub" id="psb"></div></div><button class="fbtn" id="pnav" type="button" hidden aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><div class="dctl"><div class="seg" id="pseg" hidden></div><button class="xbtn" id="px" type="button">Close</button></div></div><div id="ptabs" hidden><div class="seg" id="ptab" role="tablist"></div></div><div class="pwb" id="pbd"></div></div></div>
 <script>
 const RANGES=[['24h',24],['7d',168],['30d',720],['1y',8760],['All',43800]];
-let hours=24,data=[],cursor=null;
+let hours=(()=>{try{const v=+localStorage.getItem('station.range.history');return [24,168,720,8760,43800].includes(v)?v:24}catch(e){return 24}})(),data=[],cursor=null;
 const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const KMH=3.6;
@@ -907,7 +934,7 @@ function build(){
   });
 }
 function pickRange(h){
-  if(h===hours)return;hours=h;cursor=null;
+  if(h===hours)return;hours=h;cursor=null;try{localStorage.setItem('station.range.history',String(h))}catch(e){}
   ['seg','dseg'].forEach(id=>[...$(id).children].forEach(x=>x.className=(+x.dataset.h===h?'on':'')));
   if(D.id==='solar')loadSun();
   load()}
@@ -1796,7 +1823,7 @@ function renderDetail(anim){
   $('dps').textContent=fmtT(c.F.t,true)+' – '+fmtT(c.L.t,true)+' · range '+rl;
   D.c=c;D.specs=c.n<2?[]:STU[D.id](c);
   const sec=D.specs.map(s=>'<section class="sp'+(s.f?' full':'')+'"><h3>'+s.t+'</h3><div class="ss">'+s.s+'</div><canvas></canvas></section>').join('');
-  $('dpb').innerHTML='<div class="dnote">Graphics use the range picked above ('+rl+'). Pick a longer range for a wider picture; the main page follows it.</div>'+
+  $('dpb').innerHTML=detVerdict(D.id,c)+'<div class="pnote ab">Graphics use the range picked above ('+rl+'). Pick a longer range for a wider picture; the main page follows it, and the app remembers it.</div>'+
     (c.n<2?'<div class="empty">Not enough readings yet for graphics.</div>':'<div class="studio">'+sec+'</div>')+
     '<h2 class="dh">In words</h2><div class="dgrid">'+def.cards(c).join('')+'</div><h2 class="dh">Did you know?</h2><div class="dfacts">'+def.facts.map(f=>'<div class="fa">'+f[0]+'<span class="src">'+f[1]+'</span></div>').join('')+'</div>';
   D.cvs=[...$('dpb').querySelectorAll('canvas')];
@@ -1916,7 +1943,7 @@ function tabbed(key){
   $('ptabs').hidden=false;
 }
 // ---- connection test ----
-const PAGE_V='v1.28';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
+const PAGE_V='v1.29';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
 async function probe(url,ms){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||6000),t0=performance.now();
   try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -1929,7 +1956,8 @@ function connRows(rs){
   const bad=C.some(r=>r.s==='r'),warn=rs.some(r=>r.s==='a'||(r.d&&r.s==='r')),wait=rs.some(r=>r.s==='w');
   const head=wait?['w','Checking…']:bad?['r','Problem found']:warn?['a','Working, with notes']:['g','All checks passed'];
   const row=r=>'<div class="cr"><span class="dot '+r.s+'"></span><span class="k">'+r.k+'</span><span class="v">'+r.v+'</span></div>';
-  return '<div class="cv"><span class="dot '+head[0]+'"></span>'+head[1]+'</div>'+
+  const nt=wait?[]:rs.filter(r=>r.s==='a'||r.s==='r').map(r=>r.k);
+  return VL(head[0],head[1],nt.length?'Worth a look: '+nt.join(' · '):'')+
     '<div class="ph2">Connections<small>green = working</small></div>'+C.map(row).join('')+
     (D.length?'<div class="ph2">Data checks<small>amber = worth a look, not broken</small></div>'+D.map(row).join(''):'');
 }
@@ -1990,7 +2018,7 @@ function rainTodayHTML(j){
   return '<div class="cr"><span class="dot '+(j.err||!ok?'a':'g')+'"></span><span class="k">Since midnight</span><span class="v">Station '+mm(a)+' · online '+mm(b)+' · '+mm(gap)+' apart'+(j.err?' · last update failed: '+j.err:'')+'</span></div>'+
     '<div class="cr"><span class="dot '+(ok?'g':'a')+'"></span><span class="k">Difference</span><span class="v">'+sgn(a-b)+' (Station − online) · Station '+ratio(a,b)+' online</span></div>'+
     (j.hours.length?'<table class="ctb"><tr><th>Hour</th><th>Station</th><th>Online</th><th>Station ÷ online</th></tr>'+j.hours.map(h=>'<tr><td>'+hr(h.t)+'</td><td>'+h.station.toFixed(1)+'</td><td>'+h.online.toFixed(1)+'</td><td>'+ratio(h.station,h.online)+'</td></tr>').join('')+'</table>':'')+
-    '<div class="pnote">Rain since midnight in mm. '+j.matched_n.toLocaleString()+' minutes are in both records ('+mm(j.matched_station_mm)+' vs '+mm(j.matched_online_mm)+') and '+j.differ_n.toLocaleString()+' of them differ. '+
+    '<div class="pnote ab">Rain since midnight in mm. '+j.matched_n.toLocaleString()+' minutes are in both records ('+mm(j.matched_station_mm)+' vs '+mm(j.matched_online_mm)+') and '+j.differ_n.toLocaleString()+' of them differ. '+
     'Rain only Station has: '+mm(j.station_only_mm)+'; only online: '+mm(j.online_only_mm)+'. Wet on Station but dry online: '+j.station_wet_online_dry+' min; the reverse: '+j.online_wet_station_dry+' min. '+
     j.saved.toLocaleString()+' online readings saved. Green within 0.3 mm or 5%.</div>'+rainTotalsHTML(j);
 }
@@ -2002,20 +2030,20 @@ function rainTotalsHTML(j){
     dt=t=>t?new Date(t*1000).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'}):'–';
   return head+'<table class="ctb"><tr><th>Period</th><th>Station</th><th>Online</th><th>Difference</th><th>Station ÷ online</th></tr>'+
     T.rows.map(r=>'<tr><td>'+r.k+'</td><td>'+mm(r.station)+'</td><td>'+mm(r.online)+'</td><td>'+sg(r.station-r.online)+'</td><td>'+ratio(r.station,r.online)+'</td></tr>').join('')+'</table>'+
-    '<div class="pnote">Rain in mm. Station readings saved since '+dt(T.first_station)+'; Tempest online since '+dt(T.first_online)+'. '+
+    '<div class="pnote ab">Rain in mm. Station readings saved since '+dt(T.first_station)+'; Tempest online since '+dt(T.first_online)+'. '+
     T.rows.map(r=>r.k+': '+r.station_n.toLocaleString()+' Station and '+r.online_n.toLocaleString()+' online readings').join(' · ')+
     '. Totals update about every 5 minutes.</div>';
 }
 async function openRain(){
   const tok=openPop('Rain test','Your manual gauge against Station and Tempest online',true,
-    '<div id="rtw"><div class="rtc"><div class="rth"><span><span class="y">Rain</span> test</span></div><p>Loading…</p></div></div>'+
+    '<div id="rnv"></div><div id="rtw"><div class="rtc"><div class="rth"><span><span class="y">Rain</span> test</span></div><p>Loading…</p></div></div>'+
     '<div class="ph2">Rain today<small>Station against Tempest online, hour by hour</small></div><div id="rnw"><div class="pnote">Loading…</div></div>'+
     '<div class="pnote"><span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>',true);
   tabbed('rain');
   RT.tok=tok;rtLoad();
   let tries=0;
   const load=async()=>{
-    try{const {j}=await probe('/api/raincheck',45000);if(POP.tok!==tok)return;$('rnw').innerHTML=rainTodayHTML(j);
+    try{const {j}=await probe('/api/raincheck',45000);if(POP.tok!==tok)return;$('rnw').innerHTML=rainTodayHTML(j);{const rv=$('rnv');if(rv)rv.innerHTML=rainVerdict(j)}
       if(j.setup&&!j.totals&&++tries<8)setTimeout(load,4000)}      // the totals are still being added up: look again shortly
     catch(e){if(POP.tok===tok)$('rnw').innerHTML='<div class="pnote">Couldn’t load · '+(e.name==='AbortError'?'timed out':e.message)+'</div>'}
   };
@@ -2114,7 +2142,7 @@ function leadTable(L){
   return '<table class="ctb"><tr><th>Hours ahead</th><th>Scored</th><th>Rain called right</th><th>Temp miss</th>'+(hc?'<th>Classic miss</th>':'')+'<th>Bias</th></tr>'+L.map(x=>x.n?
     '<tr><td>'+x.lead+' h</td><td>'+x.n+'</td><td><span class="bar"><i style="width:'+Math.round(x.rain_right*100)+'%"></i></span>'+Math.round(x.rain_right*100)+'%</td><td>±'+x.temp_mae.toFixed(1)+'°</td>'+(hc?'<td>'+(x.temp_mae_classic==null?'–':'±'+x.temp_mae_classic.toFixed(1)+'°')+'</td>':'')+'<td>'+(x.temp_bias>0?'+':x.temp_bias<0?'−':'')+Math.abs(x.temp_bias).toFixed(1)+'°</td></tr>':
     '<tr><td>'+x.lead+' h</td><td colspan="'+(hc?5:4)+'" style="color:var(--mut)">waiting for the first scored hour</td></tr>').join('')+'</table>'+
-    '<div class="pnote">Rain called right: the 50% line, same as the main panel. Bias: plus means your forecast ran warmer than what the station measured.'+(hc?' Classic miss is what the original forecast method would have scored on the same hours; it shows once the learning forecast is saved alongside it.':'')+'</div>';
+    '<div class="pnote ab">Rain called right: the 50% line, same as the main panel. Bias: plus means your forecast ran warmer than what the station measured.'+(hc?' Classic miss is what the original forecast method would have scored on the same hours; it shows once the learning forecast is saved alongside it.':'')+'</div>';
 }
 function runGrid(R,now){
   if(!R.length)return '<div class="pnote">No forecasts saved yet.</div>';
@@ -2130,7 +2158,7 @@ function runGrid(R,now){
       else o+=(now&&c.target<=now)?'<div class="rc na">scoring</div>':'<div class="rc na">…</div>';
     }
   });
-  return o+'</div><div class="pnote">Each row is one saved forecast. ✓ = rain called right. Under it: your rain chance, what fell, and forecast / measured temperature in °C. “…” means that hour hasn’t finished yet. “scoring” means it has, and the Mac mini checks it within about 20 minutes.</div>';
+  return o+'</div><div class="pnote ab">Each row is one saved forecast. ✓ = rain called right. Under it: your rain chance, what fell, and forecast / measured temperature in °C. “…” means that hour hasn’t finished yet. “scoring” means it has, and the Mac mini checks it within about 20 minutes.</div>';
 }
 function ecChart(Ls){
   const W=640,H=214,L=58,Rt=8,T=14,B=84,n=Ls.length,gw=(W-L-Rt)/n;
@@ -2158,12 +2186,12 @@ function ecBlock(E){
       (E.error?'<br>Last fetch problem: '+E.error:'')+'</div>'}
   const Ls=E.leads,win=(a,b,hi)=>a==null||b==null||a===b?['','']:((hi?a>b:a<b)?['win','']:['','win']);
   let o='<div class="lg" style="margin:6px 0 0"><span><i style="background:#f4b942"></i>Your station</span><span><i style="background:#58b6ff"></i>Environment Canada</span></div>'+ecChart(Ls)+
-    '<div class="pnote">Bars: average degrees each forecast missed by, for each of the 6 hours ahead (lower is better). Under them: how often each called rain right at the 50% line.</div>'+
+    '<div class="pnote ab">Bars: average degrees each forecast missed by, for each of the 6 hours ahead (lower is better). Under them: how often each called rain right at the 50% line.</div>'+
     '<table class="ctb nw" style="margin-top:12px"><tr><th>Hours ahead</th><th>Hours compared</th><th>Rain right: you</th><th>EC</th><th>Temp miss: you</th><th>EC</th></tr>'+
     Ls.map(x=>{const r=win(x.mine.rain_right,x.ec.rain_right,true),t=win(x.mine.temp_mae,x.ec.temp_mae,false),pc=v=>v==null?'–':Math.round(v*100)+'%',dg=v=>v==null?'–':'±'+v.toFixed(2)+'°';
       return x.matched?'<tr><td>'+x.lead+' h</td><td>'+x.matched+'</td><td class="'+r[0]+'">'+pc(x.mine.rain_right)+'</td><td class="'+r[1]+'">'+pc(x.ec.rain_right)+'</td><td class="'+t[0]+'">'+dg(x.mine.temp_mae)+'</td><td class="'+t[1]+'">'+dg(x.ec.temp_mae)+'</td></tr>':
         '<tr><td>'+x.lead+' h</td><td colspan="5" style="color:var(--mut)">waiting for the first matched hour</td></tr>'}).join('')+'</table>'+
-    '<div class="pnote">'+E.matched+' comparisons in total, each pair made at the same moment. Green marks the better score. Rows fill in as hours are scored.'+(E.matched<180?' Early days; fair comparisons need a few weeks.':'')+'</div>';
+    '<div class="pnote ab">'+E.matched+' comparisons in total, each pair made at the same moment. Green marks the better score. Rows fill in as hours are scored.'+(E.matched<180?' Early days; fair comparisons need a few weeks.':'')+'</div>';
   return o;
 }
 function cmpHTML(c){
@@ -2224,7 +2252,7 @@ function btHTML(j){
     r.leads.map(x=>'<tr><td>'+x.lead+' h</td><td>'+x.n+'</td><td>±'+x.t_c.toFixed(2)+'°</td><td class="'+(x.t_l<=x.t_c?'win':'')+'">±'+x.t_l.toFixed(2)+'°</td><td>'+Math.round(x.r_c*100)+'%</td><td class="'+(x.r_l>=x.r_c?'win':'')+'">'+Math.round(x.r_l*100)+'%</td></tr>').join('')+'</table>';
   if(r.series&&r.series.length>1)o+='<div class="ph2">Temperature miss, day by day<small>average across all 6 hours ahead; lower is better</small></div><div class="lg" style="margin:0 0 2px"><span><i style="background:#58b6ff"></i>Classic</span><span><i style="background:#f4b942"></i>Learning</span></div>'+btChart(r.series);
   if(r.worst&&r.worst.length)o+='<div class="ph2">Biggest classic misses<small>evening hours when available</small></div><table class="ctb nw"><tr><th>Hour</th><th>Ahead</th><th>Actual</th><th>Classic</th><th>Learning</th></tr>'+r.worst.map(x=>'<tr><td>'+dtm(x.t)+'</td><td>'+x.lead+' h</td><td>'+x.obs.toFixed(1)+'°</td><td>'+x.c.toFixed(1)+'°</td><td class="'+(Math.abs(x.l-x.obs)<Math.abs(x.c-x.obs)?'win':'')+'">'+x.l.toFixed(1)+'°</td></tr>').join('')+'</table>';
-  return o+'<div class="pnote" style="margin-top:14px">The learning forecast only drives the live forecast when this test is green: temperature miss at least 3% lower and rain score no more than 2% worse, over at least about 150 scored hours. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+  return o+'<div class="pnote ab">The learning forecast only drives the live forecast when this test is green: temperature miss at least 3% lower and rain score no more than 2% worse, over at least about 150 scored hours.</div>'+FOOT();
 }
 let btTimer=null;
 async function btPoll(tok){
@@ -2341,16 +2369,16 @@ function tf3HTML(c){
     '<div class="pnote">Saved so far: <span class="y">Amankenzie</span> '+S.own.runs+' runs · Tempest '+S.tf.runs+' · Environment Canada '+S.ec.runs+'. Your own forecast reaches 6 hours ahead, so this comparison goes that far.</div>';
   o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+lrnNote(c)+
     scoreCards(A,K3,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]],'t')+
-    '<div class="pnote">Lower miss is better. Bias: plus means that forecast ran warmer than your station measured. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
+    '<div class="pnote ab">Lower miss is better. Bias: plus means that forecast ran warmer than your station measured. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
   o+=chartCard('Miss by hours ahead','Average degrees missed, lower is better · small number: hours compared',K3,barsChart(c.leads,K3,g=>g.lead+' h','Temperature miss by hours ahead'));
   o+=chartCard('Forecast vs measured','Forecasts made '+c.lead+' h ahead, latest matched hours',['obs',...K3],
     c.timeline&&c.timeline.length>1?lineChart(c.timeline,['obs',...K3],'Measured temperature against the four forecasts',{xt:'t'}):emptyBox('Not enough matched hours at this distance yet'),leadSw(c.lead,'t','Compare forecasts'));
   if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, 1–6 h ahead',K3,lineChart(c.series,K3,'Average temperature miss per day',{xt:'day',zero:true,dots:true}));
-  return o+'<div class="pnote">Each forecast is scored against the temperature your station measured for the same hour. Only hours where all four forecasts exist are counted, so none is judged on an easier set. <span class="y">Amankenzie Learned</span> is the learning forecast and <span style="color:'+LOCC+'">Amankenzie</span> the classic one; both are worked out every hour, whichever one Station Forecast is showing. For hours saved before v1.15 the learned forecast was replayed using only the history known at the time.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>';
+  return o+'<div class="pnote ab">Each forecast is scored against the temperature your station measured for the same hour. Only hours where all four forecasts exist are counted, so none is judged on an easier set. <span class="y">Amankenzie Learned</span> is the learning forecast and <span style="color:'+LOCC+'">Amankenzie</span> the classic one; both are worked out every hour, whichever one Station Forecast is showing. For hours saved before v1.15 the learned forecast was replayed using only the history known at the time.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>';
 }
 async function loadTf3(tok){
   try{const r=await fetch('/api/tf3?hours='+tfH+'&lead='+tf3L,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
-    tf3Last=tf3HTML(c);const b=$('tf3box');if(POP.tok===tok&&b)b.innerHTML=tf3Last}
+    tf3Last=tf3HTML(c);VSV.last=vsVerdict(c);const b=$('tf3box');if(POP.tok===tok&&b){b.innerHTML=tf3Last;const v=$('vsv');if(v)v.innerHTML=VSV.last}}
   catch(e){const b=$('tf3box');if(POP.tok===tok&&b)b.innerHTML='<div class="pnote">Temperature comparison unavailable: '+e.message+'</div>'}
 }
 // ---- section 2: feels-like, each source's feels-like forecast against the feels-like worked out from the station's own readings ----
@@ -2374,12 +2402,12 @@ function ff3HTML(c){
     '<div class="pnote">Feels-like forecasts can’t be fetched for past dates, so saving fills in over days. Your own forecast reaches 6 hours ahead, so this comparison goes that far.</div>';
   o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+lrnNote(c)+
     scoreCards(A,K3,[['average feels-like miss','_mae',dgF,false],['Bias','_bias',sgF,null]],'f')+
-    '<div class="pnote">Lower miss is better. Bias: plus means that forecast felt warmer than your station worked out.</div>';
+    '<div class="pnote ab">Lower miss is better. Bias: plus means that forecast felt warmer than your station worked out.</div>';
   o+=chartCard('Miss by hours ahead','Average feels-like degrees missed · small number: hours compared',K3,barsChart(c.leads,K3,g=>g.lead+' h','Feels-like miss by hours ahead'));
   o+=chartCard('Forecast vs measured','Feels-like forecasts made '+c.lead+' h ahead, latest matched hours',['obs',...K3],
     c.timeline&&c.timeline.length>1?lineChart(c.timeline,['obs',...K3],'Measured feels-like against the four forecasts',{xt:'t'}):emptyBox('Not enough matched hours at this distance yet'),leadSw(c.lead,'f','Compare feels-like forecasts'));
   if(c.series.length>1)o+=chartCard('Day by day','Average feels-like degrees missed each day, 1–6 h ahead',K3,lineChart(c.series,K3,'Average feels-like miss per day',{xt:'day',zero:true,dots:true}));
-  return o+chk+'<div class="pnote">Your station’s feels-like is worked out from its measured temperature, wind and humidity (wind chill at 10° or below with a breeze, humidex at 20° or above), as on the Temperature page. <span class="y">Amankenzie Learned</span> and <span style="color:'+LOCC+'">Amankenzie</span> use their own forecast temperature with the forecast wind and today’s dew point. Tempest sends its own feels-like. Environment Canada sends a wind chill or humidex only in certain conditions; otherwise its feels-like is its air temperature, so part of any gap is method, not forecast skill. Only hours where all four exist are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>';
+  return o+chk+'<div class="pnote ab">Your station’s feels-like is worked out from its measured temperature, wind and humidity (wind chill at 10° or below with a breeze, humidex at 20° or above), as on the Temperature page. <span class="y">Amankenzie Learned</span> and <span style="color:'+LOCC+'">Amankenzie</span> use their own forecast temperature with the forecast wind and today’s dew point. Tempest sends its own feels-like. Environment Canada sends a wind chill or humidex only in certain conditions; otherwise its feels-like is its air temperature, so part of any gap is method, not forecast skill. Only hours where all four exist are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>';
 }
 async function loadFf3(tok){
   try{const r=await fetch('/api/feels3?hours='+tfH+'&lead='+ff3L,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
@@ -2405,11 +2433,11 @@ function tfHTML(c){
   const bl=g=>g.lo===g.hi?g.lo+' h':g.lo+'–'+g.hi+' h';
   o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+
     scoreCards(A,K2,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]])+
-    '<div class="pnote">Lower miss and higher rain right are better. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
+    '<div class="pnote ab">Lower miss and higher rain right are better. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
   o+=chartCard('Temperature miss by hours ahead','Average degrees missed, lower is better · small number: hours compared',K2,barsChart(Bk,K2,bl,'Temperature miss by hours ahead, Tempest against Environment Canada'));
   o+=chartCard('Rain called right by hours ahead','Share of hours where the rain call was right, higher is better',K2,barsChart(Bk,K2,bl,'Rain called right by hours ahead, Tempest against Environment Canada',{suf:'_rain_right',hi:true,top:1,fmt:v=>Math.round(v*100)+'%',ax:v=>Math.round(v*100)+'%'}));
   if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, all hours ahead',K2,lineChart(c.series,K2,'Average temperature miss per day, Tempest against Environment Canada',{xt:'day',zero:true,dots:true}));
-  return o+'<div class="pnote" style="margin-top:12px">Each pair is made at the same moment: a saved Tempest forecast against the newest Environment Canada forecast already saved then. Only hours where both and your station have a value are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>'+foot;
+  return o+'<div class="pnote ab" style="margin-top:12px">Each pair is made at the same moment: a saved Tempest forecast against the newest Environment Canada forecast already saved then. Only hours where both and your station have a value are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>'+foot;
 }
 async function loadTf(tok,path){
   try{const r=await fetch(path||('/api/tfcompare?hours='+tfH),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
@@ -2456,7 +2484,7 @@ function sdBody(j){
   const k=SD.k,i=SDI[k],pi=SDPI[k],col=SRC[k][1],deg=SD.w==='f'?'feels-like ':'';
   const ALL=j.rows,R=SD.lead?ALL.filter(r=>r[1]===SD.lead):ALL;
   const rng=SD.h?'last '+(RANGES.find(r=>r[1]===SD.h)||[''])[0]:'everything saved';
-  const foot='<div class="pnote" style="margin-top:14px">Each row is one forecast: the hour it was for, how many hours ahead it was made, what it said and what was '+(SD.w==='f'?'worked out from your station’s temperature, wind and humidity':'measured')+'. Miss is forecast minus measured: <span style="color:#ff9f7a">plus ran warm</span>, <span style="color:#7fc4ff">minus ran cool</span>; misses of 2° or more are bold'+(SD.w==='t'?'; a blue dot means it rained that hour':'')+'. Only hours where all four forecasts exist are counted, the same hours as the score cards. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+  const foot='<div class="pnote ab" style="margin-top:14px">Each row is one forecast: the hour it was for, how many hours ahead it was made, what it said and what was '+(SD.w==='f'?'worked out from your station’s temperature, wind and humidity':'measured')+'. Miss is forecast minus measured: <span style="color:#ff9f7a">plus ran warm</span>, <span style="color:#7fc4ff">minus ran cool</span>; misses of 2° or more are bold'+(SD.w==='t'?'; a blue dot means it rained that hour':'')+'. Only hours where all four forecasts exist are counted, the same hours as the score cards. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
   if(!ALL.length)return emptyBox('No hours scored in this range yet')+foot;
   const st=sdStats(R,i);
   if(!st)return leadSeg(ALL)+emptyBox('No hours scored '+SD.lead+' h ahead in this range yet')+foot;
@@ -2547,13 +2575,13 @@ function bsDays(j){
     '<div class="seg" id="bsdseg" style="margin:0 0 10px">'+[['temp','Temperature'],['feels','Feels Like']].map(x=>'<button type="button" data-d="'+x[0]+'" class="'+(BSD===x[0]?'on':'')+'" data-hint="Show each day’s '+x[1].toLowerCase()+' misses">'+x[1]+'</button>').join('')+'</div>'+
     '<table class="ctb"><tr><th>Day</th>'+ks.map(k=>'<th style="color:'+BSN[k][1]+'">'+short[k]+'</th>').join('')+'</tr>'+
     col.series.slice().reverse().map(r=>'<tr><td>'+(r.date===col.today?'Today <small>(so far)</small>':dDay(r.date))+'</td>'+ks.map(k=>'<td'+(r.best===k?' style="color:var(--c4);font-weight:800"':'')+'>'+dgF(r[k])+'</td>').join('')+'</tr>').join('')+'</table>'+
-    '<div class="pnote">Green marks the closest source that day. Each day averages every finished hour, scored at every lead from 1 to 24 hours ahead.</div>';
+    '<div class="pnote ab">Green marks the closest source that day. Each day averages every finished hour, scored at every lead from 1 to 24 hours ahead.</div>';
 }
 function renderBest(){
-  const j=BS,n=j.temp.n;let o='';
+  const j=BS,n=j.temp.n;let o=bsVerdict(j);
   if(!n)o+='<div class="ebox">Nothing scored yet. Open-Meteo GEM starts saving its hourly forecast with v1.13, and scoring needs all three sources. The first hours appear about an hour after the update; the longer leads fill in over the first day.</div>';
   else{
-    o+='<div class="pmeta">'+j.temp.hours+' finished hour'+(j.temp.hours===1?'':'s')+' scored over '+n+' day'+(n===1?'':'s')+', since '+dDay(j.temp.since)+'. Every hour is checked against each source’s forecast from 1, 2, … up to 24 hours before, against what this station measured, all three on identical hours. Tap a source to see why.</div>';
+    o+='<div class="pmeta">'+j.temp.hours+' finished hour'+(j.temp.hours===1?'':'s')+' scored over '+n+' day'+(n===1?'':'s')+', since '+dDay(j.temp.since)+'. Tap a source to see why.</div>';
     o+='<div class="bsg">'+['temp','feels'].map(c=>{const col=j[c];
       return '<div class="bsc"><h4>'+BSC[c]+'</h4><div class="bss">average miss, every hour, 1–24 h ahead</div>'+(col.rank.length?col.rank.map((r,i)=>
         '<button type="button" class="bsr'+(i===0?' first':'')+'" style="--rc:'+BSN[r.k][1]+'" data-c="'+c+'" data-k="'+r.k+'" data-hint="Tap to see why '+BSN[r.k][0]+' is '+ordW(i+1)+' for '+BSC[c].toLowerCase()+'">'+
@@ -2561,7 +2589,7 @@ function renderBest(){
     o+=bsDays(j);
   }
   o+=bsSaving(j);
-  o+='<div class="pnote">For each lead, a source is scored on the newest forecast it had actually saved by then, so it is what you would have seen at the time. Feels Like uses each source’s own hourly feels-like (Environment Canada: wind chill or humidex when it issues one, otherwise its air temperature); the measured feels-like is worked out from your station’s hourly temperature, wind and humidity. Past forecasts cannot be fetched, so scoring starts when all three are saving. Tap anywhere outside this window to close it. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+  o+='<div class="pnote ab">Every hour is checked against each source’s forecast from 1, 2, … up to 24 hours before, against what this station measured, all three on identical hours. For each lead, a source is scored on the newest forecast it had actually saved by then, so it is what you would have seen at the time. Feels Like uses each source’s own hourly feels-like (Environment Canada: wind chill or humidex when it issues one, otherwise its air temperature); the measured feels-like is worked out from your station’s hourly temperature, wind and humidity. Past forecasts cannot be fetched, so scoring starts when all three are saving. Tap anywhere outside this window to close it. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
   o+=tfxWrap();$('pbd').innerHTML=o;tfxBind();
 }
 async function loadBest(tok){
@@ -2625,6 +2653,7 @@ function batSVG(B){
 function stationHTML(j){
   const B=j.battery,st=BATW[B.status]||BATW.unknown,age=B.t?j.now-B.t:null,R=j.records,C=j.compare;
   let o='';
+  o+=recVerdict(j);
   // week on week
   const a=C.this,b=C.prev;
   o+='<div class="ph2">This week vs last week<small>last 7 days against the 7 before</small></div>';
@@ -2644,7 +2673,7 @@ function stationHTML(j){
     ['Peak UV index',R.uv,v=>v.toFixed(1),''],['Peak sunlight',R.solar,v=>Math.round(v)+'',' W/m²'],['Most lightning in a day',R.strikes_day,v=>v+'',' strikes']];
   o+='<div class="ph2">Records<small>since '+(j.first?dLong(j.first):'logging began')+'</small></div><table class="ctb nw"><tr><th>Record</th><th>Value</th><th>When</th></tr>'+
     rows.map(r=>rv(r[1],r[2],r[3]).replace('@K@',r[0])).join('')+'</table>'+
-    '<div class="pnote">Pressure is station pressure. Peak rain rate is the strongest single one-minute reading, so one stray drop can set it.</div>';
+    '<div class="pnote ab">Pressure is station pressure. Peak rain rate is the strongest single one-minute reading, so one stray drop can set it.</div>';
   // rain by month
   const M=j.months.slice(-12),mxr=Math.max(1,...M.map(m=>m.rain));
   if(M.length)o+='<div class="ph2">Rain by month<small>last '+M.length+' month'+(M.length>1?'s':'')+'</small></div>'+
@@ -2750,9 +2779,9 @@ function rangeSeg(sg,cur,pick){
 }
 // ---- My forecast › Against others: temperature and feels-like, the four forecasts on the same hours, 1 to 6 h ahead ----
 function vsDraw(tok){
-  PB().innerHTML='<div id="tf3box">'+(tf3Last||'<div class="pnote">Loading the temperature comparison…</div>')+'</div>'+
+  PB().innerHTML='<div id="vsv">'+VSV.last+'</div><div id="tf3box">'+(tf3Last||'<div class="pnote">Loading the temperature comparison…</div>')+'</div>'+
     '<div id="ff3box">'+(ff3Last||'<div class="pnote">Loading the feels-like comparison…</div>')+'</div>'+
-    '<div class="pnote" style="margin-top:14px">Tempest against Environment Canada over their longer range is on the Best source tab. The saving lights are on the System tab. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
+    '<div class="pnote ab">Tempest against Environment Canada over their longer range is on the Best source tab. The saving lights are on the System tab.</div>'+FOOT();
   loadTf3(tok);loadFf3(tok);sdPreload();
 }
 function openTf(){
@@ -2765,7 +2794,7 @@ function openTf(){
 // ---- My forecast › Hour by hour: what used to be the separate History test details window ----
 async function loadCompare(tok){
   try{const r=await fetch('/api/compare?hours='+cmpH,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
-    if(POP.tok===tok)PB().innerHTML=cmpHTML(c)+FOOT()}
+    if(POP.tok===tok)PB().innerHTML=cmpVerdict(c)+cmpHTML(c)+FOOT()}
   catch(e){if(POP.tok===tok)PB().innerHTML='<div class="pwait">Can’t reach the Mac mini<br>'+e.message+'</div>'}
 }
 function openCompare(){
@@ -2792,11 +2821,11 @@ function tfxHTML(c){
   const bl=g=>g.lo===g.hi?g.lo+' h':g.lo+'–'+g.hi+' h';
   o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+
     scoreCards(A,K2,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]])+
-    '<div class="pnote">Lower miss and higher rain right are better. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
+    '<div class="pnote ab">Lower miss and higher rain right are better. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
   o+=chartCard('Temperature miss by hours ahead','Average degrees missed, lower is better · small number: hours compared',K2,barsChart(Bk,K2,bl,'Temperature miss by hours ahead, Tempest against Environment Canada'));
   o+=chartCard('Rain called right by hours ahead','Share of hours where the rain call was right, higher is better',K2,barsChart(Bk,K2,bl,'Rain called right by hours ahead, Tempest against Environment Canada',{suf:'_rain_right',hi:true,top:1,fmt:v=>Math.round(v*100)+'%',ax:v=>Math.round(v*100)+'%'}));
   if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, all hours ahead',K2,lineChart(c.series,K2,'Average temperature miss per day, Tempest against Environment Canada',{xt:'day',zero:true,dots:true}));
-  return o+'<div class="pnote" style="margin-top:12px">Each pair is made at the same moment: a saved Tempest forecast against the newest Environment Canada forecast already saved then. Only hours where both and your station have a value are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>'+foot;
+  return o+'<div class="pnote ab" style="margin-top:12px">Each pair is made at the same moment: a saved Tempest forecast against the newest Environment Canada forecast already saved then. Only hours where both and your station have a value are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>'+foot;
 }
 function tfxWrap(){
   return '<div class="ph2" style="margin-top:24px">Tempest vs Environment Canada<small>the two outside forecasts over their longer range: temperature and rain</small></div>'+
@@ -2851,4 +2880,101 @@ function openConn(o){
 }
 // the gear on both pages opens System at Settings
 $('fgear').onclick=$('hgear').onclick=()=>openConn({set:1});
+
+// ---------------- v1.29: calmer screens ----------------
+// Each screen opens with a one-line verdict; each window keeps one range and remembers it; explanations fold behind About this.
+function VL(s,b,t){return '<div class="vl'+(s&&s!=='w'?' '+s:'')+'">'+(s?'<span class="dot '+s+'"></span>':'')+'<div><b>'+b+'</b>'+(t?'<span class="t">'+t+'</span>':'')+'</div></div>'}
+// ---- the Station window's one range: every tab and the score details follow it, and it is remembered ----
+const VSV={last:''};
+function winRange(v){tfH=cmpH=v;SD.h=v;tf3Last='';ff3Last='';TFX.last='';VSV.last='';SD.cache={};try{localStorage.setItem('station.range.window',String(v))}catch(e){}}
+try{const s=localStorage.getItem('station.range.window'),v=+s;if(s!==null&&s!==''&&[0,24,168,720,8760].includes(v))tfH=cmpH=v}catch(e){}
+function rangeSeg(sg,cur,pick){
+  sg.innerHTML='';sg.hidden=false;
+  RANGES.forEach(([n,h])=>{const v=h>=43800?0:h,b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.r=v;b.className=v===tfH?'on':'';b.dataset.hint=v?'Score the last '+n:'Score everything saved';
+    b.onclick=()=>{if(v===tfH)return;winRange(v);[...sg.children].forEach(x=>x.className=x===b?'on':'');pick(v)};sg.appendChild(b)});
+}
+// a range picked inside the score details is the window's range too: the view underneath follows it
+$('bdc').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-sdr]');if(!b||!$('sdb'))return;const v=+b.dataset.sdr;if(v===tfH)return;
+  tfH=cmpH=v;tf3Last='';ff3Last='';TFX.last='';VSV.last='';try{localStorage.setItem('station.range.window',String(v))}catch(_){}
+  ['psr','tfxseg'].forEach(id=>{const sg=$(id);if(sg)[...sg.children].forEach(x=>x.className=+x.dataset.r===v?'on':'')});
+  if($('tf3box'))vsDraw(POP.tok);
+  if($('tfxbox')){$('tfxbox').innerHTML='<div class="pnote">Loading…</div>';tfxLoad(POP.tok)}});
+const winTxt=()=>tfH?'the last '+(RANGES.find(r=>r[1]===tfH)||[''])[0]:'everything saved';
+// ---- verdicts ----
+function vsVerdict(c){
+  if(!c.matched)return VL('w','No verdict yet','It appears after the first hour that all four forecasts and your station have covered.');
+  const A=c.all,nm=k=>'<span style="color:'+SRC[k][1]+'">'+SRC[k][0]+'</span>';
+  const rk=K3.map(k=>[k,A[k+'_mae']]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);if(!rk.length)return '';
+  const own=k=>k==='lrn'||k==='loc',top=rk[0],mi=rk.findIndex(x=>own(x[0])),mine=rk[mi];
+  const b=own(top[0])?nm(top[0])+' is the closest on temperature, missing by '+dgF(top[1])+' on average':
+    nm(top[0])+' is the closest on temperature ('+dgF(top[1])+')'+(mine?'; your best, '+nm(mine[0])+', is '+ordW(mi+1)+' at '+dgF(mine[1]):'');
+  return VL(own(top[0])?'g':'a',b,c.matched.toLocaleString()+' hours compared, 1 to 6 hours ahead · '+winTxt()+(c.matched<300?' · early days':''));
+}
+function cmpVerdict(c){
+  const L=(c.leads||[]).filter(x=>x.n&&x.temp_mae!=null);
+  if(!L.length)return VL('w','No hours scored yet','A forecast is saved every hour and scored once that hour has passed.');
+  const n=L.reduce((a,x)=>a+x.n,0),mae=L.reduce((a,x)=>a+x.temp_mae*x.n,0)/n,rr=L.reduce((a,x)=>a+x.rain_right*x.n,0)/n;
+  const E=c.ec&&c.ec.matched?c.ec.leads.filter(x=>x.matched&&x.mine.temp_mae!=null&&x.ec.temp_mae!=null):[],w=E.filter(x=>x.mine.temp_mae<x.ec.temp_mae).length;
+  const f=L[0],l=L[L.length-1];
+  return VL(E.length?(w*2>=E.length?'g':'a'):'w','Your forecast misses by ±'+mae.toFixed(1)+'° on average and calls rain right '+Math.round(rr*100)+'% of the time',
+    (E.length?'Closer than Environment Canada on temperature at '+w+' of the '+E.length+' hours ahead · ':'')+
+    (f===l?f.lead+' h ahead ±'+f.temp_mae.toFixed(1)+'°':f.lead+' h ahead ±'+f.temp_mae.toFixed(1)+'°, '+l.lead+' h ahead ±'+l.temp_mae.toFixed(1)+'°')+' · '+winTxt());
+}
+function bsVerdict(j){
+  const n=j.temp.n,t=j.temp.rank[0],f=j.feels&&j.feels.rank[0];if(!n||!t)return '';
+  const nm=k=>'<span style="color:'+BSN[k][1]+'">'+BSN[k][0]+'</span>';
+  const b=f&&f.k===t.k?nm(t.k)+' is the best outside forecast here, for temperature ('+dgF(t.mae)+') and feels like ('+dgF(f.mae)+')':
+    'Best here: '+nm(t.k)+' for temperature ('+dgF(t.mae)+')'+(f?', '+nm(f.k)+' for feels like ('+dgF(f.mae)+')':'');
+  return VL(n<14?'a':'g',b,j.temp.hours.toLocaleString()+' hours over '+n+' day'+(n===1?'':'s')+', scored 1 to 24 hours ahead'+(n<14?' · early days, so the order can still change':''));
+}
+function rainVerdict(j){
+  if(!j.setup)return VL('a','Nothing to check the rain against yet','Tempest online isn’t set up.');
+  if(j.online_n==null||(j.err&&!j.online_n))return VL('a','Today’s rain can’t be compared right now',j.err||'No online readings yet');
+  const a=j.station_mm,b=j.online_mm,gap=Math.abs(a-b),ok=gap<=Math.max(0.3,Math.max(a,b)*0.05),mm=v=>v.toFixed(1)+' mm';
+  const T=j.totals,all=T&&T.rows&&T.rows.length?T.rows[T.rows.length-1]:null;
+  const hd=a<0.05&&b<0.05?'No rain today on Station or Tempest online':ok?'Today’s rain agrees: Station '+mm(a)+', Tempest online '+mm(b):'Today’s rain differs: Station '+mm(a)+', Tempest online '+mm(b);
+  return VL(ok?'g':'a',hd,all&&all.online>0?'Everything saved: Station '+mm(all.station)+' against '+mm(all.online)+' online, so Station reads ×'+(all.station/all.online).toFixed(2):'');
+}
+function recVerdict(j){
+  const a=j.compare&&j.compare.this,b=j.compare&&j.compare.prev;
+  if(!a||!b)return VL('','Records since '+(j.first?dLong(j.first):'logging began'),'The week-on-week comparison needs about two weeks of readings.');
+  const dT=a.tavg-b.tavg,dR=a.rain-b.rain;
+  return VL('','This week is '+(Math.abs(dT)<0.05?'as warm as last week':Math.abs(dT).toFixed(1)+'° '+(dT>0?'warmer':'colder')+' than last week')+', with '+
+    (Math.abs(dR)<0.05?'the same rain':Math.abs(dR).toFixed(1)+' mm '+(dR>0?'more':'less')+' rain'),
+    'The last 7 days averaged '+a.tavg.toFixed(1)+' °C with '+a.rain.toFixed(1)+' mm of rain · records since '+(j.first?dLong(j.first):'logging began'));
+}
+function detVerdict(id,c){
+  if(!c||c.n<2)return '';
+  const d=c.d,L=c.L,rg={24:'the last 24 hours',168:'the last 7 days',720:'the last 30 days',8760:'the last year',43800:'all saved history'}[hours]||'this range';
+  const hi=f=>d.reduce((m,r)=>{const v=f(r);return v!=null&&v>m?v:m},-Infinity),lo=f=>d.reduce((m,r)=>{const v=f(r);return v!=null&&v<m?v:m},Infinity),f1=v=>(+v).toFixed(1),f0=v=>String(Math.round(v));
+  let b='',t='';
+  if(id==='temp'){b=f1(L.temp)+' °C now';t='Low '+f1(lo(r=>r.tmin!=null?r.tmin:r.temp))+' °C, high '+f1(hi(r=>r.tmax!=null?r.tmax:r.temp))+' °C over '+rg}
+  else if(id==='wind'){b='Wind '+f0(L.avg*KMH)+' km/h now, gusting '+f0(L.gust*KMH)+' km/h';t='Strongest gust '+f0(hi(r=>r.gust)*KMH)+' km/h over '+rg}
+  else if(id==='rain'){const tot=d.reduce((a,r)=>a+(r.rain||0),0),wet=c.byHour(r=>r.rain||0).filter(h=>h[1]>=0.1).length;
+    b=tot<0.05?'No rain over '+rg:f1(tot)+' mm of rain over '+rg;t=tot<0.05?'':wet+' hour'+(wet===1?'':'s')+' with rain'}
+  else if(id==='rh'){b='Humidity '+f0(L.rh)+'% now';t='Between '+f0(lo(r=>r.rh))+'% and '+f0(hi(r=>r.rh))+'% over '+rg}
+  else if(id==='pressure'){const p=c.at(10800),df=p?L.pressure-p.pressure:null;
+    b=f1(L.pressure)+' hPa now'+(df===null?'':Math.abs(df)<0.5?', steady':df>0?', rising':', falling');
+    t=(df===null||Math.abs(df)<0.5?'':(df>0?'Up ':'Down ')+f1(Math.abs(df))+' hPa in 3 hours · ')+'Between '+f1(lo(r=>r.pressure))+' and '+f1(hi(r=>r.pressure))+' hPa over '+rg}
+  else if(id==='sun'){b='UV index '+f1(L.uv)+' now';t='Peak '+f1(hi(r=>r.uv))+' over '+rg}
+  else if(id==='solar'){b=f0(L.solar)+' W/m² of sunlight now';t='Peak '+f0(hi(r=>r.solar))+' W/m² over '+rg}
+  else if(id==='light'){const n=d.reduce((a,r)=>a+(r.lcount||0),0);b=n?n.toLocaleString()+' lightning strike'+(n===1?'':'s')+' over '+rg:'No lightning over '+rg}
+  return b?VL('',b,t):'';
+}
+// ---- About this: explanations marked "ab" are folded away wherever a window draws them; an opened one stays open while the app is open ----
+const ABO=new Set();
+function abFold(root){
+  root.querySelectorAll('.pnote.ab').forEach(n=>{
+    if(n.parentElement.classList.contains('abx'))return;
+    let box=n.previousElementSibling;
+    if(!(box&&box.classList.contains('abt'))){
+      box=document.createElement('div');box.className='abt';box.dataset.k=n.textContent.replace(/[\d.,]+/g,'#').slice(0,60);
+      const on=ABO.has(box.dataset.k);
+      box.innerHTML='<button type="button" class="abb" aria-expanded="'+on+'" data-hint="Show or hide the explanation of this part">About this'+CHEV+'</button><div class="abx"'+(on?'':' hidden')+'></div>';
+      n.parentNode.insertBefore(box,n)}
+    box.lastChild.appendChild(n)});
+}
+['pbd','dpb','bdc'].forEach(id=>{const el=$(id);if(!el)return;new MutationObserver(()=>abFold(el)).observe(el,{childList:true,subtree:true})});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.abb');if(!b)return;
+  const x=b.nextElementSibling,open=x.hidden;x.hidden=!open;b.setAttribute('aria-expanded',String(open));const k=b.parentElement.dataset.k;open?ABO.add(k):ABO.delete(k)});
 </script></body></html>
