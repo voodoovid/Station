@@ -478,7 +478,7 @@ rep('<div class="pnote ab">For each lead, a source is scored on the newest forec
 JS129 = r"""
 // ---------------- v1.29: calmer screens ----------------
 // Each screen opens with a one-line verdict; each window keeps one range and remembers it; explanations fold behind About this.
-function VL(s,b,t){return '<div class="vl'+(s&&s!=='w'?' '+s:'')+'">'+(s?'<span class="dot '+s+'"></span>':'')+'<div><b>'+b+'</b>'+(t?'<span class="t">'+t+'</span>':'')+'</div></div>'}
+function VL(s,b,t){s=s==='r'?'r':s==='w'?'w':'g';return '<div class="vl'+(s!=='w'?' '+s:'')+'">'+'<span class="dot '+s+'"></span>'+'<div><b>'+b+'</b>'+(t?'<span class="t">'+t+'</span>':'')+'</div></div>'}
 // ---- the Station window's one range: every tab and the score details follow it, and it is remembered ----
 const VSV={last:''};
 function winRange(v){tfH=cmpH=v;SD.h=v;tf3Last='';ff3Last='';TFX.last='';VSV.last='';SD.cache={};try{localStorage.setItem('station.range.window',String(v))}catch(e){}}
@@ -497,7 +497,7 @@ $('bdc').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const winTxt=()=>tfH?'the last '+(RANGES.find(r=>r[1]===tfH)||[''])[0]:'everything saved';
 // ---- verdicts ----
 function vsVerdict(c){
-  if(!c.matched)return VL('w','No verdict yet','It appears after the first hour that all four forecasts and your station have covered.');
+  if(!c.matched)return VL('g','No verdict yet','It appears after the first hour that all four forecasts and your station have covered.');
   const A=c.all,nm=k=>'<span style="color:'+SRC[k][1]+'">'+SRC[k][0]+'</span>';
   const rk=K3.map(k=>[k,A[k+'_mae']]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);if(!rk.length)return '';
   const own=k=>k==='lrn'||k==='loc',top=rk[0],mi=rk.findIndex(x=>own(x[0])),mine=rk[mi];
@@ -507,7 +507,7 @@ function vsVerdict(c){
 }
 function cmpVerdict(c){
   const L=(c.leads||[]).filter(x=>x.n&&x.temp_mae!=null);
-  if(!L.length)return VL('w','No hours scored yet','A forecast is saved every hour and scored once that hour has passed.');
+  if(!L.length)return VL('g','No hours scored yet','A forecast is saved every hour and scored once that hour has passed.');
   const n=L.reduce((a,x)=>a+x.n,0),mae=L.reduce((a,x)=>a+x.temp_mae*x.n,0)/n,rr=L.reduce((a,x)=>a+x.rain_right*x.n,0)/n;
   const E=c.ec&&c.ec.matched?c.ec.leads.filter(x=>x.matched&&x.mine.temp_mae!=null&&x.ec.temp_mae!=null):[],w=E.filter(x=>x.mine.temp_mae<x.ec.temp_mae).length;
   const f=L[0],l=L[L.length-1];
@@ -523,12 +523,12 @@ function bsVerdict(j){
   return VL(n<14?'a':'g',b,j.temp.hours.toLocaleString()+' hours over '+n+' day'+(n===1?'':'s')+', scored 1 to 24 hours ahead'+(n<14?' · early days, so the order can still change':''));
 }
 function rainVerdict(j){
-  if(!j.setup)return VL('a','Nothing to check the rain against yet','Tempest online isn’t set up.');
-  if(j.online_n==null||(j.err&&!j.online_n))return VL('a','Today’s rain can’t be compared right now',j.err||'No online readings yet');
+  if(!j.setup)return VL('r','Nothing to check the rain against yet','Tempest online isn’t set up.');
+  if(j.online_n==null||(j.err&&!j.online_n))return VL('r','Today’s rain can’t be compared right now',j.err||'No online readings yet');
   const a=j.station_mm,b=j.online_mm,gap=Math.abs(a-b),ok=gap<=Math.max(0.3,Math.max(a,b)*0.05),mm=v=>v.toFixed(1)+' mm';
   const T=j.totals,all=T&&T.rows&&T.rows.length?T.rows[T.rows.length-1]:null;
   const hd=a<0.05&&b<0.05?'No rain today on Station or Tempest online':ok?'Today’s rain agrees: Station '+mm(a)+', Tempest online '+mm(b):'Today’s rain differs: Station '+mm(a)+', Tempest online '+mm(b);
-  return VL(ok?'g':'a',hd,all&&all.online>0?'Everything saved: Station '+mm(all.station)+' against '+mm(all.online)+' online, so Station reads ×'+(all.station/all.online).toFixed(2):'');
+  return VL(ok?'g':'r',hd,all&&all.online>0?'Everything saved: Station '+mm(all.station)+' against '+mm(all.online)+' online, so Station reads ×'+(all.station/all.online).toFixed(2):'');
 }
 function recVerdict(j){
   const a=j.compare&&j.compare.this,b=j.compare&&j.compare.prev;
@@ -554,7 +554,20 @@ function detVerdict(id,c){
   else if(id==='sun'){b='UV index '+f1(L.uv)+' now';t='Peak '+f1(hi(r=>r.uv))+' over '+rg}
   else if(id==='solar'){b=f0(L.solar)+' W/m² of sunlight now';t='Peak '+f0(hi(r=>r.solar))+' W/m² over '+rg}
   else if(id==='light'){const n=d.reduce((a,r)=>a+(r.lcount||0),0);b=n?n.toLocaleString()+' lightning strike'+(n===1?'':'s')+' over '+rg:'No lightning over '+rg}
-  return b?VL('',b,t):'';
+  const iss=detIssue(id,c,d,L);
+  if(iss)t=(t?t+' · ':'')+iss;
+  return b?VL(iss?'r':'g',b,t):'';
+}
+// v1.30: what turns a chart details summary red (anything else is green)
+function detIssue(id,c,d,L){
+  const age=Date.now()/1000-L.t;if(age>900+c.dt)return 'Last reading '+Math.round(age/60)+' min ago: the station may not be reporting';
+  if(id==='temp'&&L.temp<=0)return 'At or below freezing';
+  if(id==='wind'&&L.gust*KMH>=60)return 'Strong gusts';
+  if(id==='rain'){const h=c.byHour(r=>r.rain||0),last=h.length?h[h.length-1][1]:0;if(last>=7.6)return 'Heavy rain in the last hour'}
+  if(id==='pressure'){const p=c.at(10800);if(p&&p.pressure-L.pressure>=3)return 'Falling fast: unsettled weather likely'}
+  if(id==='sun'&&L.uv>=8)return 'Very high UV: protection needed';
+  if(id==='light'){const n=d.filter(r=>r.t>=L.t-3600&&r.lcount>0&&r.ldist>0&&r.ldist<=10).length;if(n)return 'Lightning within 10 km in the last hour'}
+  return '';
 }
 // ---- About this: explanations marked "ab" are folded away wherever a window draws them; an opened one stays open while the app is open ----
 const ABO=new Set();
@@ -582,6 +595,31 @@ rep("for its detail window. Pick a range inside it. Tap outside to close.", "for
 rep("Tap a tab to switch without closing. The button’s dot shows the last check.",
     "Tap a tab to switch without closing. Each tab opens with a one-line verdict, and the explanations are folded behind About this: tap it to read them. A range picked on one tab is used on every tab. The button’s dot shows the last check.")
 
+
+# ---------------- v1.30: chart details easier to read: larger text throughout the details window ----------------
+CSS130 = """
+/* v1.30: larger text in the chart details window */
+#dp .vl{padding:14px 16px}
+#dp .vl>.dot{width:14px;height:14px;margin-top:7px}
+#dp .vl b{font-size:21px;line-height:1.3}
+#dp .vl span.t{font-size:16px;line-height:1.45;margin-top:4px}
+#dp .abb{font-size:15px;min-height:38px}#dp .abb svg{width:15px;height:15px}
+#dp .pnote{font-size:15.5px;line-height:1.5}
+#dp .sp h3{font-size:19px}
+#dp .sp .ss{font-size:15.5px;line-height:1.45}
+#dp .dc .k{font-size:14px;letter-spacing:.5px}
+#dp .dc .b{font-size:30px}
+#dp .dc .t{font-size:17px;line-height:1.5}
+#dp .dh{font-size:22px}
+#dp .fa{font-size:17.5px;line-height:1.5}
+#dp .fa .src{font-size:14.5px}
+#dp #dps{font-size:15px}
+"""
+rep("</style></head><body>", CSS130 + "</style></head><body>")
+
+# the small labels inside the details graphics grow too (by 1.5 px, so the layouts still fit)
+rep("function sTx(g,s,x,y,sz,wt,al,col,bl){g.font=(wt||600)+' '+sz+'px '+FNT;",
+    "function sTx(g,s,x,y,sz,wt,al,col,bl){if(sz<=14)sz+=1.5;g.font=(wt||600)+' '+sz+'px '+FNT;")
 
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")
