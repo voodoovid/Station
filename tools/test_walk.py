@@ -20,7 +20,7 @@ async def main():
             await page.add_init_script("(()=>{const s=%s;for(const k in s)if(!localStorage.getItem(k))localStorage.setItem(k,s[k])})()"%json.dumps(both))
             await page.goto(ORIGIN)
             await page.wait_for_function("document.querySelector('#card-temp')&&STN.mode==='live'",timeout=20000);await page.wait_for_timeout(800)
-            ok(tag+' version shown', 'v1.30' in await page.inner_text('body'))
+            ok(tag+' version shown', 'v1.31' in await page.inner_text('body'))
             # Station window
             await page.click('#cbtn');await page.wait_for_timeout(2500)
             v=await page.inner_text('#vsv');ok(tag+' vs verdict',len(v)>20,v.replace('\n',' | '))

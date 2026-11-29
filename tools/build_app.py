@@ -621,5 +621,48 @@ rep("</style></head><body>", CSS130 + "</style></head><body>")
 rep("function sTx(g,s,x,y,sz,wt,al,col,bl){g.font=(wt||600)+' '+sz+'px '+FNT;",
     "function sTx(g,s,x,y,sz,wt,al,col,bl){if(sz<=14)sz+=1.5;g.font=(wt||600)+' '+sz+'px '+FNT;")
 
+# ---------------- v1.31: the guide opens at the part for the screen you are on; the Learning test banner matches the other verdict lines ----------------
+CSS131 = """
+/* v1.31: the Learning test banner uses the same size, dot and alignment as every other verdict line */
+.ban{align-items:flex-start;gap:12px;border-radius:14px;padding:12px 14px;margin:2px 0 12px}
+.ban .dot{flex:none;width:12px;height:12px;margin-top:6px}
+.ban b{font-size:17px;line-height:1.3}
+.ban span.t{font-size:13.5px;line-height:1.4;margin-top:3px}
+/* v1.31: Guide buttons inside the Station window and the chart details windows; the guide opens above them */
+#gd{z-index:2147481500}
+#pguide{display:none}
+#pop.bt .pwh{position:relative}
+#pop.bt #pguide{display:flex;position:absolute;top:50%;right:18px;transform:translateY(-50%)}
+@media(max-width:760px){#pop.bt #pguide{top:14px;right:14px;transform:none}#pop.bt .pwh>div:first-child{padding-right:54px}}
+.gi.ghl{background:rgba(244,185,66,.09);box-shadow:0 0 0 8px rgba(244,185,66,.09),0 0 0 9px rgba(244,185,66,.45);border-radius:6px;border-top-color:transparent}
+.gi.ghl+.gi{border-top-color:transparent}
+"""
+rep("</style></head><body>", CSS131 + "</style></head><body>")
+rep('<div class="dctl"><div class="seg" id="pseg" hidden></div>',
+    '<button class="ibtn q lb" id="pguide" type="button" aria-label="User’s guide" data-hint="Open the guide at the part for this tab">?<span class="cap">Guide</span></button><div class="dctl"><div class="seg" id="pseg" hidden></div>')
+rep('<div class="seg" id="dseg"></div><button class="xbtn" id="dpclose"',
+    '<div class="seg" id="dseg"></div><button class="ibtn q lb" id="dguide" type="button" aria-label="User’s guide" data-hint="Open the guide at Chart details">?<span class="cap">Guide</span></button><button class="xbtn" id="dpclose"')
+JS131 = r"""
+// ---------------- v1.31: the guide opens at the part for the screen you are on ----------------
+function guideAt(find){
+  openGuide();const gb=$('gd').querySelector('.gb');gb.querySelectorAll('.ghl').forEach(x=>x.classList.remove('ghl'));
+  let el=[...gb.querySelectorAll('.gs')].find(x=>x.textContent.trim()===find);
+  if(!el){const b=[...gb.querySelectorAll('.gx>b')].find(x=>x.textContent.trim().indexOf(find)===0);if(b){el=b.closest('.gi');el.classList.add('ghl')}}
+  if(el)gb.scrollTop+=el.getBoundingClientRect().top-gb.getBoundingClientRect().top-(el.classList.contains('ghl')?14:4);
+}
+function guideKey(){const on=$('ptab').querySelector('.on'),t=on?on.textContent.trim():'';
+  return t==='My forecast'?({hours:'History test',learn:'Learning test'}[TAB.sub]||'Amankenzie vs'):({'Best source':'Best source tab','Rain check':'Rain check tab','Records':'Records tab','System':'System tab'}[t]||'Station window')}
+$('gbtn').onclick=()=>guideAt('Station History');$('fguide').onclick=()=>guideAt('Station Forecast');
+$('pguide').onclick=()=>guideAt(guideKey());$('dguide').onclick=()=>guideAt('Chart details');
+// Escape closes the guide first and leaves the window under it open
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gd').hidden){e.stopImmediatePropagation();closeGuide()}},true);
+"""
+rep("</script></body></html>", JS131 + "</script></body></html>")
+rep("<b>Guide</b><span>Reopens this guide.</span>",
+    "<b>Guide</b><span>Opens this guide at the part for the screen you are on, with that part highlighted. The Station window and every chart details window have their own Guide button.</span>")
+rep("A yellow dot on the Station button means a test is scheduled or running.</span></div></div>",
+    "A yellow dot on the Station button means a test is scheduled or running.</span></div></div>\n"
+    '    <div class="gi"><div class="gv"><span class="ibtn"></span></div><div class="gx"><b>Records tab</b><span>Opens with this week against last week in one line. Below it: the week-on-week table, every record since logging began with its date, and rain by month.</span></div></div>')
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")
