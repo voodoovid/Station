@@ -194,5 +194,84 @@ h, n = re.subn(r'(<span class="ibtn (?:alert|rt))(">)(<svg.*?</svg>)(<i class="(
 if n != 3:
     sys.exit("expected 3 guide button samples, found %d" % n)
 
+
+# ---------------- v1.27: one Station menu. The Station button opens the same menu on both pages ----------------
+GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'
+CSS127 = """
+/* v1.27: the Station menu (five destinations, each with what it answers and its status) and the Menu button that returns to it */
+#pop.mn .pwb{padding-top:14px}
+.mnl{display:flex;flex-direction:column;gap:10px}
+.mnr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-family:inherit;color:var(--tx);background:#0b1017;border:1px solid var(--line);border-radius:14px;padding:15px 12px 15px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
+.mnr:hover{background:#131c29;border-color:#2c3b50}.mnr:active{background:#16202e}
+.mnr:focus-visible{outline:2px solid #f4b942;outline-offset:2px}
+.mnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mnt b{font-size:18px;font-weight:800;letter-spacing:-.2px}
+.mnt>span{color:var(--mut);font-size:14px;line-height:1.35}
+.mns{flex:none;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;max-width:40%;font-size:14px;font-weight:650;color:var(--tx);text-align:right}
+.mns:empty{display:none}
+.mns .dot{width:11px;height:11px}
+.mns .dot.y{background:#f4b942}
+.mnr>svg{flex:none;width:18px;height:18px;color:#f4b942}
+@media(max-width:640px){.mnr{flex-wrap:wrap;gap:8px 10px;padding:13px 10px 13px 14px}.mnt{flex:1 1 calc(100% - 30px)}.mnt b{font-size:17px}.mnr>svg{order:2}.mns{order:3;flex:1 1 100%;max-width:none;justify-content:flex-start;text-align:left;font-size:13.5px}}
+#pmenu{justify-self:end;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 12px;font-size:15px}
+#pmenu[hidden]{display:none}
+#pmenu svg{width:16px;height:16px;color:#f4b942}
+@media(max-width:760px){#pop.bt .pwh{grid-template-columns:minmax(0,1fr) auto}#pop.bt .pwh>div:first-child{grid-column:1/-1}}
+"""
+rep("</style></head><body>", CSS127 + "</style></head><body>")
+rep('</span></button><div class="dctl"><div class="seg" id="pseg" hidden></div>',
+    '</span></button><button class="xbtn" id="pmenu" type="button" hidden aria-label="Station menu" data-hint="Back to the Station menu">' + GRID + 'Menu</button><div class="dctl"><div class="seg" id="pseg" hidden></div>')
+# every window starts without the menu's extras; the menu and the tabs switch them on themselves
+rep("  $('pseg').hidden=true;$('ptabs').hidden=true;$('pnav').hidden=!nav;",
+    "  $('pseg').hidden=true;$('ptabs').hidden=true;$('pmenu').hidden=true;el.classList.remove('mn');$('pnav').hidden=!nav;")
+rep("  $('pop').classList.add('bt','wide');", "  $('pop').classList.add('bt','wide');$('pmenu').hidden=false;")
+rep("const TAB={from:'history',sub:'sources'};",
+    "const TAB={from:'history',sub:'sources'};\n"
+    "// v1.27: the Station menu. What each destination answers, in plain words, with its status beside it\n"
+    "const MDESC={forecasts:'How accurate is my forecast? Mine against Tempest and Environment Canada, plus the learning test.',\n"
+    "  best:'Which outside forecast is best here? Ranked hour by hour, 1 to 24 hours ahead.',\n"
+    "  rain:'Is the rain right? Your manual gauge against Station and Tempest online, and today’s rain hour by hour.',\n"
+    "  records:'Record highs and lows, this week against last, rain by month and the battery.',\n"
+    "  health:'Is everything working? Connections to the Mac mini and the data checks.'};\n"
+    "const MENU={best:null,at:0,tok:0};\n"
+    "function menuStat(k){\n"
+    "  if(k==='forecasts')return typeof lastF==='object'&&lastF&&lastF.method?(lastF.method==='learning'?['y','Learning forecast is on']:['','Classic forecast is on']):['',''];\n"
+    "  if(k==='best'){const r=MENU.best&&MENU.best.temp&&MENU.best.temp.rank;return r&&r.length?['','Leading: '+BSN[r[0].k][0]]:[' ',MENU.best?'Not enough scored yet':'']}\n"
+    "  if(k==='rain')return $('cbtn').classList.contains('rt')?['y','Test scheduled or running']:['','No test running'];\n"
+    "  if(k==='records')return data.length?($('cbtn').classList.contains('alert')?['r','Battery low']:['g','Battery OK']):['',''];\n"
+    "  const c=($('hdot').className.match(/\\b[gar]\\b/)||[''])[0];return c==='g'?['g','All working']:c==='a'?['a','Worth a look']:c==='r'?['r','Problem found']:['w','Checking…'];\n"
+    "}\n"
+    "function menuHTML(){\n"
+    "  return '<div class=\"mnl\">'+TABS.map(([k,n])=>{const s=menuStat(k),d=s[0].trim();\n"
+    "    return '<button type=\"button\" class=\"mnr\" data-mn=\"'+k+'\" data-hint=\"Open '+n+'\"><span class=\"mnt\"><b>'+n+'</b><span>'+MDESC[k]+'</span></span>'+\n"
+    "      '<span class=\"mns\">'+(s[1]?(d?'<i class=\"dot '+d+'\"></i>':'')+s[1]:'')+'</span>'+CHEV+'</button>'}).join('')+'</div>'+\n"
+    "    '<div class=\"pnote\" style=\"margin-top:14px\">Inside any of these, the tabs along the top switch between them and Menu comes back here. <span class=\"y\">Amankenzie</span> Local History '+PAGE_V+'</div>';\n"
+    "}\n"
+    "function openMenu(){\n"
+    "  const tok=openPop('Station','Choose where to go',true,menuHTML(),true);MENU.tok=tok;\n"
+    "  TAB.from=$('fc').classList.contains('open')?'forecast':'history';\n"
+    "  const nv=$('pnav');nv.innerHTML=NAVH[TAB.from];nv.hidden=false;\n"
+    "  const lbl=TAB.from==='forecast'?'To Station Forecast':'To Station History';nv.setAttribute('aria-label',lbl);nv.dataset.hint='Back to '+lbl.slice(3);\n"
+    "  $('pop').classList.add('bt','wide','mn');\n"
+    "  menuLoad();\n"
+    "}\n"
+    "const menuDraw=()=>{if(POP.tok===MENU.tok&&$('pop').classList.contains('mn')&&$('pop').classList.contains('open'))$('pbd').innerHTML=menuHTML()};\n"
+    "// the Best source leader is fetched ahead of time (at start and whenever the menu opens), so the menu never waits for it\n"
+    "async function menuLoad(){\n"
+    "  if(Date.now()-MENU.at<120000)return;MENU.at=Date.now();\n"
+    "  try{const r=await fetch('/api/hourly',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(j&&j.temp){MENU.best=j;menuDraw()}}catch(_){MENU.at=0}\n"
+    "}\n"
+    "$('pbd').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mnr');if(!b)return;const t=TABS.find(x=>x[0]===b.dataset.mn);if(t)t[3]()});\n"
+    "$('pmenu').onclick=()=>openMenu();\n"
+    "setTimeout(()=>menuLoad(),2500);")
+rep("$('cbtn').addEventListener('click',()=>openConn());", "$('cbtn').addEventListener('click',()=>openMenu());")
+rep("$('fstn').onclick=openTf;", "$('fstn').onclick=()=>openMenu();")
+rep("  const t=TABS.find(x=>x[0]===(k==='station'?'health':k));if(t)setTimeout(t[3],0);",
+    "  if(k==='station'){setTimeout(openMenu,0);return}\n  const t=TABS.find(x=>x[0]===k);if(t)setTimeout(t[3],0);")
+h = h.replace("Station window: forecasts, rain test, records and health", "Station menu: forecasts, best source, rain test, records and health")
+rep("One button on each page opens one window with five tabs, in this order: Forecasts, Best source, Rain test, Records and Health. Tap a tab to switch without closing. On Station Forecast it opens Forecasts; on Station History it opens Health.",
+    "The Station button opens the same menu on both pages: Forecasts, Best source, Rain test, Records and Health, each with what it answers and its status. Tap one to open it. Inside, the tabs along the top switch between them without closing, and Menu goes back to the menu.")
+rep("<b>Station window</b>", "<b>Station menu</b>")
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")
