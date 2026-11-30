@@ -842,5 +842,11 @@ function ffVerdict(c){
 rep("</script></body></html>", JS133 + "</script></body></html>")
 rep("The Best badges, the verdict line, View data", "The Best badges, the verdict lines (temperature, then feels-like), View data")
 
+# ---------------- v1.34: the feels-like verdict line sits just above the Feels-like section, not at the top ----------------
+rep("""<div id="vsf">'+(VSV.f||'')+'</div><div id="tf3box">'+(tf3Last||'<div class="pnote">Loading the temperature comparison…</div>')+'</div>'+
+    '<div id="ff3box">""", """<div id="tf3box">'+(tf3Last||'<div class="pnote">Loading the temperature comparison…</div>')+'</div>'+
+    '<div id="vsf">'+(VSV.f||'')+'</div><div id="ff3box">""")
+rep("the verdict lines (temperature, then feels-like)", "the verdict lines (temperature at the top, feels-like just above the Feels-like section)")
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")

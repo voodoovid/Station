@@ -5,7 +5,7 @@ This repo holds only the app's code: no weather data, addresses, coordinates or 
 At home it reads the Mac mini live over its secure address; away it reads the online copy
 kept in a private repo, using a read-only token stored only on each device.
 
-- `index.html`: the Station app (v1.33). Add it to the Home Screen from Safari.
+- `index.html`: the Station app (v1.34). Add it to the Home Screen from Safari.
   - Live from the Mac mini when its secure address answers (checked in under 2 s at start, then every minute).
   - Switches to the online copy by itself when the Mac mini can't be reached (for example on cellular), and back again at home.
   - A notice at the top shows whenever it is on the online copy (how old it is, and that it is read-only).
@@ -20,9 +20,10 @@ kept in a private repo, using a read-only token stored only on each device.
   - v1.31 (guide): the Guide button opens the guide at the part for the screen you are on, highlighted; the Station window and the chart details windows have their own Guide button; a Records tab entry; the Learning test banner matches the other verdict lines.
   - v1.32 (hours ahead): on My forecast › Against others, an Hours ahead slider (two handles, plus 1–3, 4–6 and All) above the Temperature and the Feels-like cards picks which of the 1 to 6 hours ahead decide the winner. The Best badges, the verdict line, View data and the Miss by hours ahead chart (other hours fade) follow it; each section remembers its choice. Worked out in the app from the per-hour scores, so the Mac mini server is unchanged.
   - v1.33: a feels-like verdict line ("… is the closest on feels-like") under the temperature one at the top of Against others; it follows the Feels-like slider.
+  - v1.34: the feels-like verdict line moved down to sit just above the Feels-like section, so it stays in view next to its slider.
 - `test.html`: green/red Station Test (v0.1), proves both sources.
-- `tools/`: how `index.html` is made from the Station page (`build_app.py`, `station_link.js`; the build also applies the v1.25, v1.26, v1.28, v1.29, v1.30, v1.31, v1.32 and v1.33 app-only changes) and its browser tests (`test_app.py`: sources and windows; `test_walk.py`: every tab, verdicts, About this and the remembered ranges; `test_guide.py`: the guide from every screen).
+- `tools/`: how `index.html` is made from the Station page (`build_app.py`, `station_link.js`; the build also applies the v1.25, v1.26, v1.28, v1.29, v1.30, v1.31, v1.32, v1.33 and v1.34 app-only changes) and its browser tests (`test_app.py`: sources and windows; `test_walk.py`: every tab, verdicts, About this and the remembered ranges; `test_guide.py`: the guide from every screen).
 
-Versions in this repo: Station Test v0.1, Station app v1.21, v1.22, v1.23, v1.24, v1.25, v1.26, v1.27, v1.28, v1.29, v1.30, v1.31, v1.32, v1.33 (13 app versions).
+Versions in this repo: Station Test v0.1, Station app v1.21, v1.22, v1.23, v1.24, v1.25, v1.26, v1.27, v1.28, v1.29, v1.30, v1.31, v1.32, v1.33, v1.34 (14 app versions).
 The user-friendliness plan (v1.26 to v1.31) is complete.
 Restore point: branch `restore-v1.25` is the app exactly as it was before the user-friendliness rework began.
