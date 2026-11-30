@@ -664,5 +664,161 @@ rep("A yellow dot on the Station button means a test is scheduled or running.</s
     "A yellow dot on the Station button means a test is scheduled or running.</span></div></div>\n"
     '    <div class="gi"><div class="gv"><span class="ibtn"></span></div><div class="gx"><b>Records tab</b><span>Opens with this week against last week in one line. Below it: the week-on-week table, every record since logging began with its date, and rain by month.</span></div></div>')
 
+# ---------------- v1.32: pick which hours ahead decide the winner (Temperature and Feels-like, My forecast › Against others) ----------------
+# The server already sends every source's score for each hour ahead (c.leads, the same hours for all four), so the app re-scores any
+# range of 1 to 6 hours itself: weighted by hours compared, exactly as the server would. Nothing changes on the Mac mini.
+CSS132 = """
+/* v1.32: Hours ahead slider above the score cards */
+.hrs{margin:8px 0 12px;padding:12px 14px 8px;border:1px solid var(--line);border-radius:14px;background:#101722}
+.hrsh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.hrsh>div:first-child{display:flex;align-items:baseline;gap:10px}
+.hrsh b{font-size:15px;color:var(--tx)}
+.hrsv{color:var(--acc);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.hrsp{display:flex;gap:6px}
+.hrsp button{font:600 13px/1 inherit;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
+.hrsp button.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
+.hrtr{position:relative;height:40px;margin:0 14px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.hrtr::before{content:"";position:absolute;left:0;right:0;top:18px;height:4px;border-radius:2px;background:#2a3546}
+.hrfill{position:absolute;top:18px;height:4px;border-radius:2px;background:var(--acc)}
+.hrtk{position:absolute;top:16px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#3a4a60}
+.hrtk.in{background:#1a1405;box-shadow:0 0 0 2px var(--acc)}
+.hrth{position:absolute;top:6px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#fff;border:3px solid var(--acc);padding:0;
+  box-shadow:0 1px 5px rgba(0,0,0,.55);cursor:grab;touch-action:none}
+.hrth:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hrtr.drag .hrth{cursor:grabbing}
+.hrlb{position:relative;height:18px;margin:0 14px}
+.hrlb span{position:absolute;transform:translateX(-50%);font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hrlb span.in{color:var(--tx);font-weight:700}
+"""
+rep("</style></head><body>", CSS132 + "</style></head><body>")
+
+# the bars chart dims the hours ahead that are not counted
+rep("  G.forEach((g,i)=>{const cx=L+gw*i+gw/2,",
+    "  G.forEach((g,i)=>{const dim=o.sel&&(g.lead<o.sel[0]||g.lead>o.sel[1]);s+='<g'+(dim?' opacity=\".28\"':'')+'>';const cx=L+gw*i+gw/2,")
+rep("    if(g.n!=null)s+=sTxt(cx,Y(0)+35,g.n?g.n:'–',{a:'middle',fs:11})});",
+    "    if(g.n!=null)s+=sTxt(cx,Y(0)+35,g.n?g.n:'–',{a:'middle',fs:11});s+='</g>'});")
+
+# Temperature: slider, then the part it redraws live (count, cards, note, bars)
+rep("""  o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+lrnNote(c)+
+    scoreCards(A,K3,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]],'t')+
+    '<div class="pnote ab">Lower miss is better. Bias: plus means that forecast ran warmer than your station measured. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
+  o+=chartCard('Miss by hours ahead','Average degrees missed, lower is better · small number: hours compared',K3,barsChart(c.leads,K3,g=>g.lead+' h','Temperature miss by hours ahead'));""",
+    """  o+=lrnNote(c)+hrsSlider('t')+'<div class="hrsb" id="hrsb_t">'+tf3Live(c)+'</div>';""")
+rep("""  if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, 1–6 h ahead',""",
+    """  if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, all of 1–6 h ahead',""")
+# Feels-like: the same
+rep("""  o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+lrnNote(c)+
+    scoreCards(A,K3,[['average feels-like miss','_mae',dgF,false],['Bias','_bias',sgF,null]],'f')+
+    '<div class="pnote ab">Lower miss is better. Bias: plus means that forecast felt warmer than your station worked out.</div>';
+  o+=chartCard('Miss by hours ahead','Average feels-like degrees missed · small number: hours compared',K3,barsChart(c.leads,K3,g=>g.lead+' h','Feels-like miss by hours ahead'));""",
+    """  o+=lrnNote(c)+hrsSlider('f')+'<div class="hrsb" id="hrsb_f">'+ff3Live(c)+'</div>';""")
+rep("""  if(c.series.length>1)o+=chartCard('Day by day','Average feels-like degrees missed each day, 1–6 h ahead',""",
+    """  if(c.series.length>1)o+=chartCard('Day by day','Average feels-like degrees missed each day, all of 1–6 h ahead',""")
+# keep the last replies so the slider can redraw without asking the Mac mini again
+rep("tf3Last=tf3HTML(c);VSV.last=vsVerdict(c);", "TF3C=c;tf3Last=tf3HTML(c);VSV.last=vsVerdict(c);")
+rep("ff3Last=ff3HTML(c);const b=$('ff3box');", "FF3C=c;ff3Last=ff3HTML(c);const b=$('ff3box');")
+
+# the verdict line follows the temperature hours
+rep("""  if(!c.matched)return VL('g','No verdict yet','It appears after the first hour that all four forecasts and your station have covered.');
+  const A=c.all,nm=k=>""",
+    """  if(!c.matched)return VL('g','No verdict yet','It appears after the first hour that all four forecasts and your station have covered.');
+  const A=hrsAgg(c,'t'),nm=k=>""")
+rep("""c.matched.toLocaleString()+' hours compared, 1 to 6 hours ahead · '+winTxt()+(c.matched<300?' · early days':''));""",
+    """(A.n||0).toLocaleString()+' hours compared, '+hrsTxt('t',1)+' · '+winTxt()+(c.matched<300?' · early days':''));""")
+
+# View data details: "All" means the chosen hours; the by-hours table marks them
+rep("const ALL=j.rows,R=SD.lead?ALL.filter(r=>r[1]===SD.lead):ALL;",
+    "const ALL=j.rows,R=SD.lead?ALL.filter(r=>r[1]===SD.lead):ALL.filter(r=>r[1]>=SD.r[0]&&r[1]<=SD.r[1]);")
+rep("LS.map(([L,x])=>'<tr'+(L===SD.lead?' class=\"on\"':'')+'>",
+    "LS.map(([L,x])=>'<tr'+((SD.lead?L===SD.lead:hrsPart(SD.r)&&L>=SD.r[0]&&L<=SD.r[1])?' class=\"on\"':'')+'>")
+rep("+(SD.lead?SD.lead+' h ahead':'all hours ahead')+",
+    "+(SD.lead?SD.lead+' h ahead':hrsPart(SD.r)?hrsRT(SD.r,1):'all hours ahead')+")
+rep("""[0,1,2,3,4,5,6].map(L=>'<button type="button" data-sdl="'+L+'" class="'+(L===SD.lead?'on':'')+'" data-hint="'+(L?'Only forecasts made '+L+' h ahead':'Forecasts made 1 to 6 h ahead')+'">'+(L?L+' h':'All')+'</button>')""",
+    """[0,1,2,3,4,5,6].map(L=>'<button type="button" data-sdl="'+L+'" class="'+(L===SD.lead?'on':'')+'" data-hint="'+(L?'Only forecasts made '+L+' h ahead':'Forecasts made '+hrsRT(SD.r,1)+(hrsPart(SD.r)?' (the hours picked on the slider)':''))+'">'+(L?L+' h':hrsPart(SD.r)?hrsRT(SD.r):'All')+'</button>')""")
+rep("SD.w=w;SD.k=k;SD.h=tfH;SD.lead=0;SD.show=120;", "SD.w=w;SD.k=k;SD.h=tfH;SD.lead=0;SD.show=120;SD.r=HRS[w].slice();")
+
+JS132 = r"""
+// ---------------- v1.32: Hours ahead slider. Pick which of the 1 to 6 hours ahead decide the winner ----------------
+const HRS={t:[1,6],f:[1,6]};let TF3C=null,FF3C=null;
+try{['t','f'].forEach(w=>{const v=JSON.parse(localStorage.getItem('station.hours.'+w)||'null');if(Array.isArray(v)&&v[0]>=1&&v[1]<=6&&v[0]<=v[1])HRS[w]=v})}catch(e){}
+const hrsPart=r=>!(r[0]===1&&r[1]===6);
+const hrsRT=(r,long)=>(r[0]===r[1]?r[0]+' h':r[0]+'–'+r[1]+' h')+(long?' ahead':'');
+const hrsTxt=(w,long)=>long?(HRS[w][0]===HRS[w][1]?HRS[w][0]+' hour':HRS[w][0]+' to '+HRS[w][1]+' hours')+' ahead':hrsRT(HRS[w]);
+// the scores over the chosen hours, from the per-hour scores (all four sources face the same hours at each distance)
+function hrsAgg(c,w){
+  const r=HRS[w];if(!hrsPart(r)||!c.leads)return Object.assign({n:c.matched},c.all);
+  const G=c.leads.filter(g=>g.lead>=r[0]&&g.lead<=r[1]&&g.n),n=G.reduce((a,g)=>a+g.n,0),o={n};if(!n)return o;
+  const wa=(suf,wt)=>{let s=0,d=0;G.forEach(g=>{const v=g[suf],m=g[wt];if(v!=null&&m){s+=v*m;d+=m}});return d?s/d:null};
+  K3.forEach(k=>{o[k+'_mae']=wa(k+'_mae','n');o[k+'_bias']=wa(k+'_bias','n');const rr=wa(k+'_rain_right','rain_n');if(rr!=null)o[k+'_rain_right']=rr});
+  const rn=G.reduce((a,g)=>a+(g.rain_n||0),0);if(rn){o.rain_n=rn;o.rain_hours=G.reduce((a,g)=>a+(g.rain_hours||0),0)}
+  return o;
+}
+function hrsSlider(w){
+  const r=HRS[w],what=w==='f'?'feels-like':'temperature',P=v=>((v-1)/5*100).toFixed(2)+'%';
+  const pre=[[1,3,'1–3'],[4,6,'4–6'],[1,6,'All']].map(([a,b,t])=>'<button type="button" data-hp="'+a+','+b+'" class="'+(r[0]===a&&r[1]===b?'on':'')+'" data-hint="'+(a===1&&b===6?'Score every hour, 1 to 6 h ahead':'Score only forecasts made '+a+' to '+b+' h ahead')+'">'+t+'</button>').join('');
+  return '<div class="hrs" data-w="'+w+'"><div class="hrsh"><div><b>Hours ahead</b><span class="hrsv">'+hrsRT(r)+'</span></div><div class="hrsp">'+pre+'</div></div>'+
+    '<div class="hrtr" data-w="'+w+'" aria-label="Hours ahead that decide the '+what+' winner"><div class="hrfill" style="left:'+P(r[0])+';width:calc('+P(r[1])+' - '+P(r[0])+')"></div>'+
+    [1,2,3,4,5,6].map(v=>'<i class="hrtk'+(v>=r[0]&&v<=r[1]?' in':'')+'" style="left:'+P(v)+'"></i>').join('')+
+    '<button type="button" class="hrth" data-e="0" role="slider" aria-valuemin="1" aria-valuemax="6" aria-valuenow="'+r[0]+'" aria-label="From" style="left:'+P(r[0])+'" data-hint="From: drag to choose the nearest hour ahead that counts"></button>'+
+    '<button type="button" class="hrth" data-e="1" role="slider" aria-valuemin="1" aria-valuemax="6" aria-valuenow="'+r[1]+'" aria-label="To" style="left:'+P(r[1])+'" data-hint="To: drag to choose the furthest hour ahead that counts"></button></div>'+
+    '<div class="hrlb">'+[1,2,3,4,5,6].map(v=>'<span class="'+(v>=r[0]&&v<=r[1]?'in':'')+'" style="left:'+P(v)+'">'+v+' h</span>').join('')+'</div></div>';
+}
+function tf3Live(c){
+  const A=hrsAgg(c,'t'),r=HRS.t;
+  if(!A.n)return '<div class="pmeta">No hours compared '+hrsTxt('t',1)+' · '+rangeTxt()+'</div>'+emptyBox('Nothing scored at these hours yet: try a wider range');
+  return '<div class="pmeta">'+A.n+' hours compared, '+hrsTxt('t',1)+' · '+rangeTxt()+'</div>'+
+    scoreCards(A,K3,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]],'t')+
+    '<div class="pnote ab">Only forecasts made '+hrsTxt('t',1)+' are counted (pick them with the Hours ahead slider). Lower miss is better. Bias: plus means that forecast ran warmer than your station measured. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>'+
+    chartCard('Miss by hours ahead','Average degrees missed, lower is better · small number: hours compared'+(hrsPart(r)?' · faded: not counted':''),K3,barsChart(c.leads,K3,g=>g.lead+' h','Temperature miss by hours ahead',{sel:r}));
+}
+function ff3Live(c){
+  const A=hrsAgg(c,'f'),r=HRS.f;
+  if(!A.n)return '<div class="pmeta">No hours compared '+hrsTxt('f',1)+' · '+rangeTxt()+'</div>'+emptyBox('Nothing scored at these hours yet: try a wider range');
+  return '<div class="pmeta">'+A.n+' hours compared, '+hrsTxt('f',1)+' · '+rangeTxt()+'</div>'+
+    scoreCards(A,K3,[['average feels-like miss','_mae',dgF,false],['Bias','_bias',sgF,null]],'f')+
+    '<div class="pnote ab">Only forecasts made '+hrsTxt('f',1)+' are counted (pick them with the Hours ahead slider). Lower miss is better. Bias: plus means that forecast felt warmer than your station worked out.</div>'+
+    chartCard('Miss by hours ahead','Average feels-like degrees missed · small number: hours compared'+(hrsPart(r)?' · faded: not counted':''),K3,barsChart(c.leads,K3,g=>g.lead+' h','Feels-like miss by hours ahead',{sel:r}));
+}
+// redraw the slider marks, the cards, the bars and (for temperature) the verdict; the slider itself stays put so a drag carries on
+function hrsSet(w,a,b,save){
+  const r=HRS[w];if(r[0]===a&&r[1]===b&&!save)return;HRS[w]=[a,b];
+  document.querySelectorAll('.hrs[data-w="'+w+'"]').forEach(box=>{const P=v=>((v-1)/5*100).toFixed(2)+'%';
+    box.querySelector('.hrsv').textContent=hrsRT(HRS[w]);
+    const f=box.querySelector('.hrfill');f.style.left=P(a);f.style.width='calc('+P(b)+' - '+P(a)+')';
+    const th=box.querySelectorAll('.hrth');th[0].style.left=P(a);th[1].style.left=P(b);th[0].setAttribute('aria-valuenow',a);th[1].setAttribute('aria-valuenow',b);
+    box.querySelectorAll('.hrtk').forEach((x,i)=>x.classList.toggle('in',i+1>=a&&i+1<=b));
+    box.querySelectorAll('.hrlb span').forEach((x,i)=>x.classList.toggle('in',i+1>=a&&i+1<=b));
+    box.querySelectorAll('.hrsp button').forEach(x=>x.classList.toggle('on',x.dataset.hp===a+','+b))});
+  const c=w==='f'?FF3C:TF3C,sb=$('hrsb_'+w);
+  if(c&&sb){const y=$('pbd').scrollTop;sb.innerHTML=w==='f'?ff3Live(c):tf3Live(c);$('pbd').scrollTop=y}
+  if(w==='t'&&TF3C){VSV.last=vsVerdict(TF3C);const v=$('vsv');if(v)v.innerHTML=VSV.last}
+  if(save){try{localStorage.setItem('station.hours.'+w,JSON.stringify(HRS[w]))}catch(e){}
+    if(TF3C)tf3Last=tf3HTML(TF3C);if(FF3C)ff3Last=ff3HTML(FF3C)}
+}
+(()=>{
+  const at=(tr,x)=>{const b=tr.getBoundingClientRect();return Math.max(1,Math.min(6,Math.round((x-b.left)/Math.max(1,b.width)*5)+1))};
+  $('pbd').addEventListener('pointerdown',e=>{const tr=e.target.closest&&e.target.closest('.hrtr');if(!tr)return;e.preventDefault();
+    const w=tr.dataset.w,v=at(tr,e.clientX),[a,b]=HRS[w];
+    // which handle: the one grabbed, else the nearer one; with both on one stop the first move decides
+    let edge=e.target.dataset&&e.target.dataset.e!=null&&a!==b?+e.target.dataset.e:a===b&&v===a?-1:v<=a?0:v>=b?1:(v-a<=b-v?0:1);
+    const move=x=>{let [p,q]=HRS[w],u=at(tr,x);
+      if(edge<0){if(u<p)edge=0;else if(u>q)edge=1;else return}
+      if(edge===0)p=Math.min(u,q);else q=Math.max(u,p);hrsSet(w,p,q)};
+    move(e.clientX);tr.classList.add('drag');try{tr.setPointerCapture(e.pointerId)}catch(_){}
+    const mv=ev=>move(ev.clientX),up=()=>{tr.classList.remove('drag');tr.removeEventListener('pointermove',mv);tr.removeEventListener('pointerup',up);tr.removeEventListener('pointercancel',up);hrsSet(w,HRS[w][0],HRS[w][1],true)};
+    tr.addEventListener('pointermove',mv);tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up)});
+  $('pbd').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hrsp button');if(!b)return;
+    const w=b.closest('.hrs').dataset.w,[p,q]=b.dataset.hp.split(',').map(Number);hrsSet(w,p,q,true)});
+  $('pbd').addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.hrth');if(!t)return;
+    const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();
+    const w=t.closest('.hrtr').dataset.w;let [p,q]=HRS[w];if(t.dataset.e==='0')p=Math.max(1,Math.min(q,p+d));else q=Math.min(6,Math.max(p,q+d));hrsSet(w,p,q,true)});
+})();
+"""
+rep("</script></body></html>", JS132 + "</script></body></html>")
+
+# the guide says the same
+rep("They are saved every hour from the day it is switched on, so it fills in over weeks.",
+    "Above each section’s cards, the Hours ahead slider picks which forecasts count: drag either end, or tap 1–3, 4–6 or All. The Best badges, the verdict line, View data and the Miss by hours ahead chart (the other hours fade) all follow it, and each section remembers its own choice. They are saved every hour from the day it is switched on, so it fills in over weeks.")
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")

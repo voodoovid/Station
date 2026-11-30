@@ -46,7 +46,7 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
    the token are stored only in this browser. */
 (function(){
   'use strict';
-  const APP_V='v1.31', SRV_NEED='v1.20';
+  const APP_V='v1.32', SRV_NEED='v1.20';
   const API='https://api.github.com/repos/voodoovid/logs', BRANCH='live', PORT=8124;
   const K_ADDR='station.macAddr', K_TOK='station.githubToken', K_OLD='remoteTest.githubToken', K_FORCE='station.forceOnline';
   const PROBE_MS=1800, WATCH_MS=4000, MAN_MS=60000, RECHECK_MS=60000;
@@ -883,26 +883,48 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
 @media(max-width:760px){#pop.bt #pguide{top:14px;right:14px;transform:none}#pop.bt .pwh>div:first-child{padding-right:54px}}
 .gi.ghl{background:rgba(244,185,66,.09);box-shadow:0 0 0 8px rgba(244,185,66,.09),0 0 0 9px rgba(244,185,66,.45);border-radius:6px;border-top-color:transparent}
 .gi.ghl+.gi{border-top-color:transparent}
+
+/* v1.32: Hours ahead slider above the score cards */
+.hrs{margin:8px 0 12px;padding:12px 14px 8px;border:1px solid var(--line);border-radius:14px;background:#101722}
+.hrsh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.hrsh>div:first-child{display:flex;align-items:baseline;gap:10px}
+.hrsh b{font-size:15px;color:var(--tx)}
+.hrsv{color:var(--acc);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.hrsp{display:flex;gap:6px}
+.hrsp button{font:600 13px/1 inherit;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
+.hrsp button.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
+.hrtr{position:relative;height:40px;margin:0 14px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.hrtr::before{content:"";position:absolute;left:0;right:0;top:18px;height:4px;border-radius:2px;background:#2a3546}
+.hrfill{position:absolute;top:18px;height:4px;border-radius:2px;background:var(--acc)}
+.hrtk{position:absolute;top:16px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#3a4a60}
+.hrtk.in{background:#1a1405;box-shadow:0 0 0 2px var(--acc)}
+.hrth{position:absolute;top:6px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#fff;border:3px solid var(--acc);padding:0;
+  box-shadow:0 1px 5px rgba(0,0,0,.55);cursor:grab;touch-action:none}
+.hrth:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hrtr.drag .hrth{cursor:grabbing}
+.hrlb{position:relative;height:18px;margin:0 14px}
+.hrlb span{position:absolute;transform:translateX(-50%);font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hrlb span.in{color:var(--tx);font-weight:700}
 </style></head><body><div class="wrap">
 <header>
-  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.31</small></h1><div class="sub" id="sub">Loading…</div></div>
+  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.32</small></h1><div class="sub" id="sub">Loading…</div></div>
   <button class="fbtn" id="fbtn" aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><div class="hctl"><button class="ibtn lb" id="cbtn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="hdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="gbtn" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="hgear" type="button" aria-label="Settings" data-hint="Settings: data source and station elevation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button><div class="seg" id="seg"></div></div>
 </header>
 <div class="tiles" id="tiles"></div>
 <div id="charts"></div>
-<div class="ver"><span class="y">Amankenzie</span> Local History v1.31 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
+<div class="ver"><span class="y">Amankenzie</span> Local History v1.32 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
 </div>
 <div id="fc" role="dialog" aria-label="Station forecast"><div class="wrap">
-  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.31</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
+  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.32</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
   <button class="fbtn" id="fclose" type="button" aria-label="To Station History"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">History</b></span></button>
   <div class="fbar"><button class="ibtn lb" id="fstn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="fhdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="fguide" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="fgear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button></div></div>
   <div id="fbody"><div class="wait">Loading…</div></div>
-  <div class="ver"><span class="y">Amankenzie</span> Local History v1.31<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
+  <div class="ver"><span class="y">Amankenzie</span> Local History v1.32<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
 </div></div>
 <div id="fset" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet"><div class="fhead"><h2>Settings</h2><button class="xbtn" id="fsclose" type="button" data-hint="Close Settings">Done</button></div><div id="fsetbody"></div></div></div>
-<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.31</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="ibtn q lb" id="dguide" type="button" aria-label="User’s guide" data-hint="Open the guide at Chart details">?<span class="cap">Guide</span></button><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
+<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.32</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="ibtn q lb" id="dguide" type="button" aria-label="User’s guide" data-hint="Open the guide at Chart details">?<span class="cap">Guide</span></button><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
 <div id="gd" hidden role="dialog" aria-modal="true" aria-labelledby="gdt"><div class="gc">
-  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.31</p></div><button id="gdx" type="button">Done</button></div>
+  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.32</p></div><button id="gdx" type="button">Done</button></div>
   <div class="gb">
     <div class="gs">Both pages</div>
     <div class="gi"><div class="gv"><div class="fbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></div></div><div class="gx"><b>Switch pages</b><span>Jump between Station History and Station Forecast. The other page has the matching button.</span></div></div>
@@ -919,7 +941,7 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
     <div class="gi"><div class="gv"><div class="mh"><div>8pm<b>8°</b><i><u style="width:25%"></u></i>25%</div><div>9pm<b>7°</b><i><u style="width:40%"></u></i>40%</div></div></div><div class="gx"><b>Next 6 hours</b><span>One card per hour: temperature, rain chance and wind. Built only from your own station.</span></div></div>
     <div class="gi"><div class="gv"><div class="mt"><span class="sd hit">&#10003;</span><span class="sd hit">&#10003;</span><span class="sd miss">&#10007;</span></div></div><div class="gx"><b>History test</b><span>&#10003; means rain was called right. Tap Details on the panel, or press and hold it: it opens My forecast, Hour by hour, with the full breakdown and the comparison with Environment Canada.</span></div></div>
     <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.6 15h8.8"/></svg></span></div><div class="gx"><b>Learning test</b><span>My forecast tab, Learning test. The forecast learns from your station’s own history. This opens a test that replays that history and shows green or red whether learning beats the classic method. It only goes live when green.</span></div></div>
-        <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg></span></div><div class="gx"><b><span class="y">Amankenzie</span> vs Tempest vs Environment Canada</b><span>My forecast tab, Against others. Compares your <span class="y">Amankenzie Learned</span> forecast (the learning method, in yellow, first), your classic <span style="color:#ff7a59">Amankenzie</span> forecast (coral), Tempest’s own cloud forecast and Environment Canada’s, all scored against what your station measured: temperature, rain, and feels-like. Tap any card in the Temperature or Feels-like section (View data) for every hour behind its score. They are saved every hour from the day it is switched on, so it fills in over weeks. Needs a one-time setup on the Mac mini; its saving lights are on the System tab.</span></div></div>
+        <div class="gi"><div class="gv"><span class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg></span></div><div class="gx"><b><span class="y">Amankenzie</span> vs Tempest vs Environment Canada</b><span>My forecast tab, Against others. Compares your <span class="y">Amankenzie Learned</span> forecast (the learning method, in yellow, first), your classic <span style="color:#ff7a59">Amankenzie</span> forecast (coral), Tempest’s own cloud forecast and Environment Canada’s, all scored against what your station measured: temperature, rain, and feels-like. Tap any card in the Temperature or Feels-like section (View data) for every hour behind its score. Above each section’s cards, the Hours ahead slider picks which forecasts count: drag either end, or tap 1–3, 4–6 or All. The Best badges, the verdict line, View data and the Miss by hours ahead chart (the other hours fade) all follow it, and each section remembers its own choice. They are saved every hour from the day it is switched on, so it fills in over weeks. Needs a one-time setup on the Mac mini; its saving lights are on the System tab.</span></div></div>
     <div class="gs">Classic and learning forecasts</div>
     <div class="gi"><div class="gv"><span class="lsamp" style="padding-top:8px"><b>9pm</b><em>8°</em></span></div><div class="gx"><b>Classic</b><span>Uses your station’s last 9 hours of readings and a standard day and night curve. It does not learn from earlier days. Its hour cards have no star.</span></div></div>
     <div class="gi"><div class="gv"><span class="lsamp"><span class="lstar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.8 4.5 1.2 6.5L12 17.4l-5.8 3.1 1.2-6.5L2.6 9.5l6.5-.9z" fill="currentColor"/></svg></span><b>9pm</b><em>8°</em></span></div><div class="gx"><b>Learning, with a star</b><span>A star in the top-left corner of an hour card means the learning forecast made it. It also learns from all your saved history: hours that looked like now, at the same time of day and time of year, and what the temperature did next. It corrects its rain chances against how often it really rained. It uses only your station and the clock.</span></div></div>
@@ -1975,7 +1997,7 @@ function tabbed(key){
   $('ptabs').hidden=false;
 }
 // ---- connection test ----
-const PAGE_V='v1.31';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
+const PAGE_V='v1.32';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
 async function probe(url,ms){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||6000),t0=performance.now();
   try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -2342,13 +2364,13 @@ function barsChart(G,keys,lab,label,o){
   let s=svgTag(W,H,label);
   for(let v=0;v<=top+1e-9;v+=st)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="'+(v?GRC:'#3a4a60')+'"/>'+sTxt(L-7,Y(v)+4,o.ax(v),{a:'end'});
   const gap=3,bw=Math.min(32,(gw*.8-gap*(keys.length-1))/keys.length);
-  G.forEach((g,i)=>{const cx=L+gw*i+gw/2,x0=cx-(keys.length*bw+(keys.length-1)*gap)/2,gv=keys.map(k=>g[k+o.suf]).filter(v=>v!=null);
+  G.forEach((g,i)=>{const dim=o.sel&&(g.lead<o.sel[0]||g.lead>o.sel[1]);s+='<g'+(dim?' opacity=".28"':'')+'>';const cx=L+gw*i+gw/2,x0=cx-(keys.length*bw+(keys.length-1)*gap)/2,gv=keys.map(k=>g[k+o.suf]).filter(v=>v!=null);
     const bst=gv.length>1?(o.hi?Math.max(...gv):Math.min(...gv)):null;
     keys.forEach((k,j)=>{const v=g[k+o.suf];if(v==null)return;const x=x0+j*(bw+gap);
       s+='<rect x="'+x.toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(2,Y(0)-Y(v)).toFixed(1)+'" rx="3" fill="'+SRC[k][1]+'"/>';
       if(bw>=16)s+=sTxt(x+bw/2,Y(v)-5,o.fmt(v),{a:'middle',fs:bw>=24?11.5:10,c:v===bst?'#ffffff':'#c9d5e4',w:v===bst?800:500})});
     s+=sTxt(cx,Y(0)+19,lab(g),{a:'middle',fs:13,c:'#eef3f9',w:700});
-    if(g.n!=null)s+=sTxt(cx,Y(0)+35,g.n?g.n:'–',{a:'middle',fs:11})});
+    if(g.n!=null)s+=sTxt(cx,Y(0)+35,g.n?g.n:'–',{a:'middle',fs:11});s+='</g>'});
   return s+'</svg>';
 }
 // lines over time (xt: 't' for hours, 'day' for days); light dashed ticks at local midnights, or every 6 hours over short spans
@@ -2399,18 +2421,15 @@ function tf3HTML(c){
   let o=secH(1,'Temperature',AMK+TEC+', scored on the same hours');
   if(!c.matched)return o+emptyBox('This section fills in after the first hour that all four forecasts and your station have covered')+lrnNote(c)+
     '<div class="pnote">Saved so far: <span class="y">Amankenzie</span> '+S.own.runs+' runs · Tempest '+S.tf.runs+' · Environment Canada '+S.ec.runs+'. Your own forecast reaches 6 hours ahead, so this comparison goes that far.</div>';
-  o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+lrnNote(c)+
-    scoreCards(A,K3,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]],'t')+
-    '<div class="pnote ab">Lower miss is better. Bias: plus means that forecast ran warmer than your station measured. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>';
-  o+=chartCard('Miss by hours ahead','Average degrees missed, lower is better · small number: hours compared',K3,barsChart(c.leads,K3,g=>g.lead+' h','Temperature miss by hours ahead'));
+  o+=lrnNote(c)+hrsSlider('t')+'<div class="hrsb" id="hrsb_t">'+tf3Live(c)+'</div>';
   o+=chartCard('Forecast vs measured','Forecasts made '+c.lead+' h ahead, latest matched hours',['obs',...K3],
     c.timeline&&c.timeline.length>1?lineChart(c.timeline,['obs',...K3],'Measured temperature against the four forecasts',{xt:'t'}):emptyBox('Not enough matched hours at this distance yet'),leadSw(c.lead,'t','Compare forecasts'));
-  if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, 1–6 h ahead',K3,lineChart(c.series,K3,'Average temperature miss per day',{xt:'day',zero:true,dots:true}));
+  if(c.series.length>1)o+=chartCard('Day by day','Average degrees missed each day, all of 1–6 h ahead',K3,lineChart(c.series,K3,'Average temperature miss per day',{xt:'day',zero:true,dots:true}));
   return o+'<div class="pnote ab">Each forecast is scored against the temperature your station measured for the same hour. Only hours where all four forecasts exist are counted, so none is judged on an easier set. <span class="y">Amankenzie Learned</span> is the learning forecast and <span style="color:'+LOCC+'">Amankenzie</span> the classic one; both are worked out every hour, whichever one Station Forecast is showing. For hours saved before v1.15 the learned forecast was replayed using only the history known at the time.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>';
 }
 async function loadTf3(tok){
   try{const r=await fetch('/api/tf3?hours='+tfH+'&lead='+tf3L,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
-    tf3Last=tf3HTML(c);VSV.last=vsVerdict(c);const b=$('tf3box');if(POP.tok===tok&&b){b.innerHTML=tf3Last;const v=$('vsv');if(v)v.innerHTML=VSV.last}}
+    TF3C=c;tf3Last=tf3HTML(c);VSV.last=vsVerdict(c);const b=$('tf3box');if(POP.tok===tok&&b){b.innerHTML=tf3Last;const v=$('vsv');if(v)v.innerHTML=VSV.last}}
   catch(e){const b=$('tf3box');if(POP.tok===tok&&b)b.innerHTML='<div class="pnote">Temperature comparison unavailable: '+e.message+'</div>'}
 }
 // ---- section 2: feels-like, each source's feels-like forecast against the feels-like worked out from the station's own readings ----
@@ -2432,18 +2451,15 @@ function ff3HTML(c){
   const chk='',chk0='<div class="chc"><div class="cht"><div><h4>Feels-like saving</h4><div class="chs">Saved every hour from each source</div></div></div>'+ff3Checks(c)+'</div>';
   if(!c.matched)return o+emptyBox('This section fills in after the first hour that all four feels-like forecasts and your station have covered')+lrnNote(c)+chk+
     '<div class="pnote">Feels-like forecasts can’t be fetched for past dates, so saving fills in over days. Your own forecast reaches 6 hours ahead, so this comparison goes that far.</div>';
-  o+='<div class="pmeta">'+c.matched+' hours compared · '+rangeTxt()+'</div>'+lrnNote(c)+
-    scoreCards(A,K3,[['average feels-like miss','_mae',dgF,false],['Bias','_bias',sgF,null]],'f')+
-    '<div class="pnote ab">Lower miss is better. Bias: plus means that forecast felt warmer than your station worked out.</div>';
-  o+=chartCard('Miss by hours ahead','Average feels-like degrees missed · small number: hours compared',K3,barsChart(c.leads,K3,g=>g.lead+' h','Feels-like miss by hours ahead'));
+  o+=lrnNote(c)+hrsSlider('f')+'<div class="hrsb" id="hrsb_f">'+ff3Live(c)+'</div>';
   o+=chartCard('Forecast vs measured','Feels-like forecasts made '+c.lead+' h ahead, latest matched hours',['obs',...K3],
     c.timeline&&c.timeline.length>1?lineChart(c.timeline,['obs',...K3],'Measured feels-like against the four forecasts',{xt:'t'}):emptyBox('Not enough matched hours at this distance yet'),leadSw(c.lead,'f','Compare feels-like forecasts'));
-  if(c.series.length>1)o+=chartCard('Day by day','Average feels-like degrees missed each day, 1–6 h ahead',K3,lineChart(c.series,K3,'Average feels-like miss per day',{xt:'day',zero:true,dots:true}));
+  if(c.series.length>1)o+=chartCard('Day by day','Average feels-like degrees missed each day, all of 1–6 h ahead',K3,lineChart(c.series,K3,'Average feels-like miss per day',{xt:'day',zero:true,dots:true}));
   return o+chk+'<div class="pnote ab">Your station’s feels-like is worked out from its measured temperature, wind and humidity (wind chill at 10° or below with a breeze, humidex at 20° or above), as on the Temperature page. <span class="y">Amankenzie Learned</span> and <span style="color:'+LOCC+'">Amankenzie</span> use their own forecast temperature with the forecast wind and today’s dew point. Tempest sends its own feels-like. Environment Canada sends a wind chill or humidex only in certain conditions; otherwise its feels-like is its air temperature, so part of any gap is method, not forecast skill. Only hours where all four exist are counted.'+(c.matched<300?' Early days; fair comparisons need a few weeks.':'')+'</div>';
 }
 async function loadFf3(tok){
   try{const r=await fetch('/api/feels3?hours='+tfH+'&lead='+ff3L,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const c=await r.json();
-    ff3Last=ff3HTML(c);const b=$('ff3box');if(POP.tok===tok&&b)b.innerHTML=ff3Last}
+    FF3C=c;ff3Last=ff3HTML(c);const b=$('ff3box');if(POP.tok===tok&&b)b.innerHTML=ff3Last}
   catch(e){const b=$('ff3box');if(POP.tok===tok&&b)b.innerHTML='<div class="pnote">Feels-like comparison unavailable: '+e.message+'</div>'}
 }
 // the 1–6 h switches inside the Forecast vs measured charts
@@ -2514,7 +2530,7 @@ function sdHead(){const k=SD.k,nm=SRC[k][0],what=SD.w==='f'?'Feels-like':'Temper
     '<div class="seg" id="sdrg">'+RANGES.map(([n,h])=>{const v=h>=43800?0:h;return '<button type="button" data-sdr="'+v+'" class="'+(v===SD.h?'on':'')+'" data-hint="Show the last '+(v?n:'everything saved')+'">'+n+'</button>'}).join('')+'</div></div>'}
 function sdBody(j){
   const k=SD.k,i=SDI[k],pi=SDPI[k],col=SRC[k][1],deg=SD.w==='f'?'feels-like ':'';
-  const ALL=j.rows,R=SD.lead?ALL.filter(r=>r[1]===SD.lead):ALL;
+  const ALL=j.rows,R=SD.lead?ALL.filter(r=>r[1]===SD.lead):ALL.filter(r=>r[1]>=SD.r[0]&&r[1]<=SD.r[1]);
   const rng=SD.h?'last '+(RANGES.find(r=>r[1]===SD.h)||[''])[0]:'everything saved';
   const foot='<div class="pnote ab" style="margin-top:14px">Each row is one forecast: the hour it was for, how many hours ahead it was made, what it said and what was '+(SD.w==='f'?'worked out from your station’s temperature, wind and humidity':'measured')+'. Miss is forecast minus measured: <span style="color:#ff9f7a">plus ran warm</span>, <span style="color:#7fc4ff">minus ran cool</span>; misses of 2° or more are bold'+(SD.w==='t'?'; a blue dot means it rained that hour':'')+'. Only hours where all four forecasts exist are counted, the same hours as the score cards. <span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>';
   if(!ALL.length)return emptyBox('No hours scored in this range yet')+foot;
@@ -2540,12 +2556,12 @@ function sdBody(j){
   // by hours ahead (always all six, the chosen one highlighted)
   const LS=[1,2,3,4,5,6].map(L=>[L,sdStats(ALL.filter(r=>r[1]===L),i)]),mx=Math.max(.1,...LS.map(x=>x[1]?x[1].mae:0));
   o+='<div class="sdk">By hours ahead<small>average miss, lower is better</small></div><div class="sdx"><table class="sdg"><thead><tr><th>Ahead</th><th>Hours</th><th>Miss</th><th>Bias</th><th>Within 1°</th><th></th></tr></thead><tbody>'+
-    LS.map(([L,x])=>'<tr'+(L===SD.lead?' class="on"':'')+'><td><b>'+L+' h</b></td>'+(x?'<td>'+x.n+'</td><td><b>'+dgF(x.mae)+'</b></td><td>'+sgF(x.bias)+'</td><td>'+pcF(x.w1)+'</td><td class="sdbar"><div><i style="width:'+(x.mae/mx*100).toFixed(1)+'%;background:'+col+'"></i></div></td>':'<td>0</td><td>–</td><td>–</td><td>–</td><td class="sdbar"></td>')+'</tr>').join('')+
+    LS.map(([L,x])=>'<tr'+((SD.lead?L===SD.lead:hrsPart(SD.r)&&L>=SD.r[0]&&L<=SD.r[1])?' class="on"':'')+'><td><b>'+L+' h</b></td>'+(x?'<td>'+x.n+'</td><td><b>'+dgF(x.mae)+'</b></td><td>'+sgF(x.bias)+'</td><td>'+pcF(x.w1)+'</td><td class="sdbar"><div><i style="width:'+(x.mae/mx*100).toFixed(1)+'%;background:'+col+'"></i></div></td>':'<td>0</td><td>–</td><td>–</td><td>–</td><td class="sdbar"></td>')+'</tr>').join('')+
     '</tbody></table></div>';
   // how big the misses were
   const BK=[['Under 0.5°',0,.5],['0.5–1°',.5,1],['1–2°',1,2],['2–3°',2,3],['3° +',3,1e9]].map(([n,a,b])=>[n,R.filter(r=>{const e=Math.abs(r[i]-r[2]);return e>=a&&e<b}).length]);
   const bm=Math.max(1,...BK.map(x=>x[1]));
-  o+='<div class="sdk">How big the misses were<small>'+(SD.lead?SD.lead+' h ahead':'all hours ahead')+'</small></div>'+
+  o+='<div class="sdk">How big the misses were<small>'+(SD.lead?SD.lead+' h ahead':hrsPart(SD.r)?hrsRT(SD.r,1):'all hours ahead')+'</small></div>'+
     BK.map(([n,c])=>'<div class="sds"><span>'+n+'</span><div><i style="width:'+(c/bm*100).toFixed(1)+'%;background:'+col+'"></i></div><b>'+c+' · '+pcF(c/st.n)+'</b></div>').join('');
   // every hour, newest first, grouped by day
   const H=R.slice().sort((a,b)=>b[0]-a[0]||a[1]-b[1]),shown=H.slice(0,SD.show),rain=SD.w==='t';
@@ -2559,7 +2575,7 @@ function sdBody(j){
     (H.length>shown.length?'<button type="button" class="gobtn sdmore" id="sdmore" data-hint="Show older hours">Show '+Math.min(120,H.length-shown.length)+' more</button>':'');
   return o+foot;
 }
-function leadSeg(ALL){return '<div class="seg" id="sdld" style="margin:0 0 12px">'+[0,1,2,3,4,5,6].map(L=>'<button type="button" data-sdl="'+L+'" class="'+(L===SD.lead?'on':'')+'" data-hint="'+(L?'Only forecasts made '+L+' h ahead':'Forecasts made 1 to 6 h ahead')+'">'+(L?L+' h':'All')+'</button>').join('')+'</div>'}
+function leadSeg(ALL){return '<div class="seg" id="sdld" style="margin:0 0 12px">'+[0,1,2,3,4,5,6].map(L=>'<button type="button" data-sdl="'+L+'" class="'+(L===SD.lead?'on':'')+'" data-hint="'+(L?'Only forecasts made '+L+' h ahead':'Forecasts made '+hrsRT(SD.r,1)+(hrsPart(SD.r)?' (the hours picked on the slider)':''))+'">'+(L?L+' h':hrsPart(SD.r)?hrsRT(SD.r):'All')+'</button>').join('')+'</div>'}
 async function sdLoad(keep){
   const tok=++SD.tok,b=$('sdb');if(!b)return;const y=keep?b.scrollTop:0;
   if(!keep)b.innerHTML='<div class="pwait">Loading…</div>';
@@ -2567,7 +2583,7 @@ async function sdLoad(keep){
   catch(e){if(tok===SD.tok&&$('sdb'))$('sdb').innerHTML='<div class="pwait">Can’t load the hours<br>'+e.message+'</div>'}
 }
 function sdOpen(w,k){
-  SD.w=w;SD.k=k;SD.h=tfH;SD.lead=0;SD.show=120;
+  SD.w=w;SD.k=k;SD.h=tfH;SD.lead=0;SD.show=120;SD.r=HRS[w].slice();
   $('bd').setAttribute('aria-label',SRC[k][0]+' '+(w==='f'?'feels-like':'temperature')+' details');
   $('bdc').className='bc wd';$('bdc').innerHTML=sdHead()+'<div class="sdb" id="sdb"></div>';
   $('bd').classList.add('open');sdLoad();
@@ -2935,12 +2951,12 @@ const winTxt=()=>tfH?'the last '+(RANGES.find(r=>r[1]===tfH)||[''])[0]:'everythi
 // ---- verdicts ----
 function vsVerdict(c){
   if(!c.matched)return VL('g','No verdict yet','It appears after the first hour that all four forecasts and your station have covered.');
-  const A=c.all,nm=k=>'<span style="color:'+SRC[k][1]+'">'+SRC[k][0]+'</span>';
+  const A=hrsAgg(c,'t'),nm=k=>'<span style="color:'+SRC[k][1]+'">'+SRC[k][0]+'</span>';
   const rk=K3.map(k=>[k,A[k+'_mae']]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);if(!rk.length)return '';
   const own=k=>k==='lrn'||k==='loc',top=rk[0],mi=rk.findIndex(x=>own(x[0])),mine=rk[mi];
   const b=own(top[0])?nm(top[0])+' is the closest on temperature, missing by '+dgF(top[1])+' on average':
     nm(top[0])+' is the closest on temperature ('+dgF(top[1])+')'+(mine?'; your best, '+nm(mine[0])+', is '+ordW(mi+1)+' at '+dgF(mine[1]):'');
-  return VL(own(top[0])?'g':'a',b,c.matched.toLocaleString()+' hours compared, 1 to 6 hours ahead · '+winTxt()+(c.matched<300?' · early days':''));
+  return VL(own(top[0])?'g':'a',b,(A.n||0).toLocaleString()+' hours compared, '+hrsTxt('t',1)+' · '+winTxt()+(c.matched<300?' · early days':''));
 }
 function cmpVerdict(c){
   const L=(c.leads||[]).filter(x=>x.n&&x.temp_mae!=null);
@@ -3036,4 +3052,80 @@ $('gbtn').onclick=()=>guideAt('Station History');$('fguide').onclick=()=>guideAt
 $('pguide').onclick=()=>guideAt(guideKey());$('dguide').onclick=()=>guideAt('Chart details');
 // Escape closes the guide first and leaves the window under it open
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gd').hidden){e.stopImmediatePropagation();closeGuide()}},true);
+
+// ---------------- v1.32: Hours ahead slider. Pick which of the 1 to 6 hours ahead decide the winner ----------------
+const HRS={t:[1,6],f:[1,6]};let TF3C=null,FF3C=null;
+try{['t','f'].forEach(w=>{const v=JSON.parse(localStorage.getItem('station.hours.'+w)||'null');if(Array.isArray(v)&&v[0]>=1&&v[1]<=6&&v[0]<=v[1])HRS[w]=v})}catch(e){}
+const hrsPart=r=>!(r[0]===1&&r[1]===6);
+const hrsRT=(r,long)=>(r[0]===r[1]?r[0]+' h':r[0]+'–'+r[1]+' h')+(long?' ahead':'');
+const hrsTxt=(w,long)=>long?(HRS[w][0]===HRS[w][1]?HRS[w][0]+' hour':HRS[w][0]+' to '+HRS[w][1]+' hours')+' ahead':hrsRT(HRS[w]);
+// the scores over the chosen hours, from the per-hour scores (all four sources face the same hours at each distance)
+function hrsAgg(c,w){
+  const r=HRS[w];if(!hrsPart(r)||!c.leads)return Object.assign({n:c.matched},c.all);
+  const G=c.leads.filter(g=>g.lead>=r[0]&&g.lead<=r[1]&&g.n),n=G.reduce((a,g)=>a+g.n,0),o={n};if(!n)return o;
+  const wa=(suf,wt)=>{let s=0,d=0;G.forEach(g=>{const v=g[suf],m=g[wt];if(v!=null&&m){s+=v*m;d+=m}});return d?s/d:null};
+  K3.forEach(k=>{o[k+'_mae']=wa(k+'_mae','n');o[k+'_bias']=wa(k+'_bias','n');const rr=wa(k+'_rain_right','rain_n');if(rr!=null)o[k+'_rain_right']=rr});
+  const rn=G.reduce((a,g)=>a+(g.rain_n||0),0);if(rn){o.rain_n=rn;o.rain_hours=G.reduce((a,g)=>a+(g.rain_hours||0),0)}
+  return o;
+}
+function hrsSlider(w){
+  const r=HRS[w],what=w==='f'?'feels-like':'temperature',P=v=>((v-1)/5*100).toFixed(2)+'%';
+  const pre=[[1,3,'1–3'],[4,6,'4–6'],[1,6,'All']].map(([a,b,t])=>'<button type="button" data-hp="'+a+','+b+'" class="'+(r[0]===a&&r[1]===b?'on':'')+'" data-hint="'+(a===1&&b===6?'Score every hour, 1 to 6 h ahead':'Score only forecasts made '+a+' to '+b+' h ahead')+'">'+t+'</button>').join('');
+  return '<div class="hrs" data-w="'+w+'"><div class="hrsh"><div><b>Hours ahead</b><span class="hrsv">'+hrsRT(r)+'</span></div><div class="hrsp">'+pre+'</div></div>'+
+    '<div class="hrtr" data-w="'+w+'" aria-label="Hours ahead that decide the '+what+' winner"><div class="hrfill" style="left:'+P(r[0])+';width:calc('+P(r[1])+' - '+P(r[0])+')"></div>'+
+    [1,2,3,4,5,6].map(v=>'<i class="hrtk'+(v>=r[0]&&v<=r[1]?' in':'')+'" style="left:'+P(v)+'"></i>').join('')+
+    '<button type="button" class="hrth" data-e="0" role="slider" aria-valuemin="1" aria-valuemax="6" aria-valuenow="'+r[0]+'" aria-label="From" style="left:'+P(r[0])+'" data-hint="From: drag to choose the nearest hour ahead that counts"></button>'+
+    '<button type="button" class="hrth" data-e="1" role="slider" aria-valuemin="1" aria-valuemax="6" aria-valuenow="'+r[1]+'" aria-label="To" style="left:'+P(r[1])+'" data-hint="To: drag to choose the furthest hour ahead that counts"></button></div>'+
+    '<div class="hrlb">'+[1,2,3,4,5,6].map(v=>'<span class="'+(v>=r[0]&&v<=r[1]?'in':'')+'" style="left:'+P(v)+'">'+v+' h</span>').join('')+'</div></div>';
+}
+function tf3Live(c){
+  const A=hrsAgg(c,'t'),r=HRS.t;
+  if(!A.n)return '<div class="pmeta">No hours compared '+hrsTxt('t',1)+' · '+rangeTxt()+'</div>'+emptyBox('Nothing scored at these hours yet: try a wider range');
+  return '<div class="pmeta">'+A.n+' hours compared, '+hrsTxt('t',1)+' · '+rangeTxt()+'</div>'+
+    scoreCards(A,K3,[['average temperature miss','_mae',dgF,false],['Bias','_bias',sgF,null],['Rain called right','_rain_right',pcF,true]],'t')+
+    '<div class="pnote ab">Only forecasts made '+hrsTxt('t',1)+' are counted (pick them with the Hours ahead slider). Lower miss is better. Bias: plus means that forecast ran warmer than your station measured. Rain right uses the 50% line'+(A.rain_hours!=null?'; it rained in '+A.rain_hours+' of '+A.rain_n+' hours':'')+'.</div>'+
+    chartCard('Miss by hours ahead','Average degrees missed, lower is better · small number: hours compared'+(hrsPart(r)?' · faded: not counted':''),K3,barsChart(c.leads,K3,g=>g.lead+' h','Temperature miss by hours ahead',{sel:r}));
+}
+function ff3Live(c){
+  const A=hrsAgg(c,'f'),r=HRS.f;
+  if(!A.n)return '<div class="pmeta">No hours compared '+hrsTxt('f',1)+' · '+rangeTxt()+'</div>'+emptyBox('Nothing scored at these hours yet: try a wider range');
+  return '<div class="pmeta">'+A.n+' hours compared, '+hrsTxt('f',1)+' · '+rangeTxt()+'</div>'+
+    scoreCards(A,K3,[['average feels-like miss','_mae',dgF,false],['Bias','_bias',sgF,null]],'f')+
+    '<div class="pnote ab">Only forecasts made '+hrsTxt('f',1)+' are counted (pick them with the Hours ahead slider). Lower miss is better. Bias: plus means that forecast felt warmer than your station worked out.</div>'+
+    chartCard('Miss by hours ahead','Average feels-like degrees missed · small number: hours compared'+(hrsPart(r)?' · faded: not counted':''),K3,barsChart(c.leads,K3,g=>g.lead+' h','Feels-like miss by hours ahead',{sel:r}));
+}
+// redraw the slider marks, the cards, the bars and (for temperature) the verdict; the slider itself stays put so a drag carries on
+function hrsSet(w,a,b,save){
+  const r=HRS[w];if(r[0]===a&&r[1]===b&&!save)return;HRS[w]=[a,b];
+  document.querySelectorAll('.hrs[data-w="'+w+'"]').forEach(box=>{const P=v=>((v-1)/5*100).toFixed(2)+'%';
+    box.querySelector('.hrsv').textContent=hrsRT(HRS[w]);
+    const f=box.querySelector('.hrfill');f.style.left=P(a);f.style.width='calc('+P(b)+' - '+P(a)+')';
+    const th=box.querySelectorAll('.hrth');th[0].style.left=P(a);th[1].style.left=P(b);th[0].setAttribute('aria-valuenow',a);th[1].setAttribute('aria-valuenow',b);
+    box.querySelectorAll('.hrtk').forEach((x,i)=>x.classList.toggle('in',i+1>=a&&i+1<=b));
+    box.querySelectorAll('.hrlb span').forEach((x,i)=>x.classList.toggle('in',i+1>=a&&i+1<=b));
+    box.querySelectorAll('.hrsp button').forEach(x=>x.classList.toggle('on',x.dataset.hp===a+','+b))});
+  const c=w==='f'?FF3C:TF3C,sb=$('hrsb_'+w);
+  if(c&&sb){const y=$('pbd').scrollTop;sb.innerHTML=w==='f'?ff3Live(c):tf3Live(c);$('pbd').scrollTop=y}
+  if(w==='t'&&TF3C){VSV.last=vsVerdict(TF3C);const v=$('vsv');if(v)v.innerHTML=VSV.last}
+  if(save){try{localStorage.setItem('station.hours.'+w,JSON.stringify(HRS[w]))}catch(e){}
+    if(TF3C)tf3Last=tf3HTML(TF3C);if(FF3C)ff3Last=ff3HTML(FF3C)}
+}
+(()=>{
+  const at=(tr,x)=>{const b=tr.getBoundingClientRect();return Math.max(1,Math.min(6,Math.round((x-b.left)/Math.max(1,b.width)*5)+1))};
+  $('pbd').addEventListener('pointerdown',e=>{const tr=e.target.closest&&e.target.closest('.hrtr');if(!tr)return;e.preventDefault();
+    const w=tr.dataset.w,v=at(tr,e.clientX),[a,b]=HRS[w];
+    // which handle: the one grabbed, else the nearer one; with both on one stop the first move decides
+    let edge=e.target.dataset&&e.target.dataset.e!=null&&a!==b?+e.target.dataset.e:a===b&&v===a?-1:v<=a?0:v>=b?1:(v-a<=b-v?0:1);
+    const move=x=>{let [p,q]=HRS[w],u=at(tr,x);
+      if(edge<0){if(u<p)edge=0;else if(u>q)edge=1;else return}
+      if(edge===0)p=Math.min(u,q);else q=Math.max(u,p);hrsSet(w,p,q)};
+    move(e.clientX);tr.classList.add('drag');try{tr.setPointerCapture(e.pointerId)}catch(_){}
+    const mv=ev=>move(ev.clientX),up=()=>{tr.classList.remove('drag');tr.removeEventListener('pointermove',mv);tr.removeEventListener('pointerup',up);tr.removeEventListener('pointercancel',up);hrsSet(w,HRS[w][0],HRS[w][1],true)};
+    tr.addEventListener('pointermove',mv);tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up)});
+  $('pbd').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hrsp button');if(!b)return;
+    const w=b.closest('.hrs').dataset.w,[p,q]=b.dataset.hp.split(',').map(Number);hrsSet(w,p,q,true)});
+  $('pbd').addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.hrth');if(!t)return;
+    const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();
+    const w=t.closest('.hrtr').dataset.w;let [p,q]=HRS[w];if(t.dataset.e==='0')p=Math.max(1,Math.min(q,p+d));else q=Math.min(6,Math.max(p,q+d));hrsSet(w,p,q,true)});
+})();
 </script></body></html>
