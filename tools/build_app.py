@@ -848,5 +848,107 @@ rep("""<div id="vsf">'+(VSV.f||'')+'</div><div id="tf3box">'+(tf3Last||'<div cla
     '<div id="vsf">'+(VSV.f||'')+'</div><div id="ff3box">""")
 rep("the verdict lines (temperature, then feels-like)", "the verdict lines (temperature at the top, feels-like just above the Feels-like section)")
 
+
+# ---------------- v1.35: Hours ahead slider on Best source (1-24 h ahead; needs Mac mini server v1.21 for the per-hour totals) ----------------
+
+rep("const HRS={t:[1,6],f:[1,6]};", "const HMAX={t:6,f:6,b:24};const HRS={t:[1,6],f:[1,6],b:[1,24]};")
+rep("try{['t','f'].forEach(w=>{const v=JSON.parse(localStorage.getItem('station.hours.'+w)||'null');if(Array.isArray(v)&&v[0]>=1&&v[1]<=6&&v[0]<=v[1])HRS[w]=v})}catch(e){}",
+  "try{['t','f','b'].forEach(w=>{const v=JSON.parse(localStorage.getItem('station.hours.'+w)||'null');if(Array.isArray(v)&&v[0]>=1&&v[1]<=HMAX[w]&&v[0]<=v[1])HRS[w]=v})}catch(e){}")
+rep("const hrsPart=r=>!(r[0]===1&&r[1]===6);", "const hrsPart=(r,w)=>!(r[0]===1&&r[1]===HMAX[w||'t']);")
+# slider markup, generalised to 1..HMAX[w]
+rep("""  const r=HRS[w],what=w==='f'?'feels-like':'temperature',P=v=>((v-1)/5*100).toFixed(2)+'%';
+  const pre=[[1,3,'1–3'],[4,6,'4–6'],[1,6,'All']].map(([a,b,t])=>'<button type="button" data-hp="'+a+','+b+'" class="'+(r[0]===a&&r[1]===b?'on':'')+'" data-hint="'+(a===1&&b===6?'Score every hour, 1 to 6 h ahead':'Score only forecasts made '+a+' to '+b+' h ahead')+'">'+t+'</button>').join('');""",
+  """  const M=HMAX[w],r=HRS[w],what=w==='b'?'best source':w==='f'?'feels-like winner':'temperature winner',P=v=>((v-1)/(M-1)*100).toFixed(2)+'%',TK=[...Array(M)].map((_,i)=>i+1),LB=M===24?[1,6,12,18,24]:TK;
+  const pre=(M===24?[[1,3,'1–3'],[4,6,'4–6'],[1,6,'1–6'],[1,24,'All']]:[[1,3,'1–3'],[4,6,'4–6'],[1,6,'All']]).map(([a,b,t])=>'<button type="button" data-hp="'+a+','+b+'" class="'+(r[0]===a&&r[1]===b?'on':'')+'" data-hint="'+(a===1&&b===M?'Score every hour, 1 to '+M+' h ahead':'Score only forecasts made '+a+' to '+b+' h ahead')+'">'+t+'</button>').join('');""")
+rep("""'<div class="hrtr" data-w="'+w+'" aria-label="Hours ahead that decide the '+what+' winner">""", """'<div class="hrtr" data-w="'+w+'" aria-label="Hours ahead that decide the '+what+'">""")
+rep("""    [1,2,3,4,5,6].map(v=>'<i class="hrtk'+(v>=r[0]&&v<=r[1]?' in':'')+'" style="left:'+P(v)+'"></i>').join('')+""",
+  """    TK.map(v=>'<i class="hrtk'+(v>=r[0]&&v<=r[1]?' in':'')+'" data-v="'+v+'" style="left:'+P(v)+'"></i>').join('')+""")
+rep("""aria-valuemin="1" aria-valuemax="6" aria-valuenow="'+r[0]+'\"""", """aria-valuemin="1" aria-valuemax="'+M+'" aria-valuenow="'+r[0]+'\"""")
+rep("""aria-valuemin="1" aria-valuemax="6" aria-valuenow="'+r[1]+'\"""", """aria-valuemin="1" aria-valuemax="'+M+'" aria-valuenow="'+r[1]+'\"""")
+rep("""    '<div class="hrlb">'+[1,2,3,4,5,6].map(v=>'<span class="'+(v>=r[0]&&v<=r[1]?'in':'')+'" style="left:'+P(v)+'">'+v+' h</span>').join('')+'</div></div>';""",
+  """    '<div class="hrlb">'+LB.map(v=>'<span class="'+(v>=r[0]&&v<=r[1]?'in':'')+'" data-v="'+v+'" style="left:'+P(v)+'">'+v+' h</span>').join('')+'</div></div>';""")
+# slider updates
+rep("""  document.querySelectorAll('.hrs[data-w="'+w+'"]').forEach(box=>{const P=v=>((v-1)/5*100).toFixed(2)+'%';""",
+  """  document.querySelectorAll('.hrs[data-w="'+w+'"]').forEach(box=>{const P=v=>((v-1)/(HMAX[w]-1)*100).toFixed(2)+'%';""")
+rep("""    box.querySelectorAll('.hrtk').forEach((x,i)=>x.classList.toggle('in',i+1>=a&&i+1<=b));
+    box.querySelectorAll('.hrlb span').forEach((x,i)=>x.classList.toggle('in',i+1>=a&&i+1<=b));""",
+  """    box.querySelectorAll('.hrtk,.hrlb span').forEach(x=>{const v=+x.dataset.v;x.classList.toggle('in',v>=a&&v<=b)});""")
+rep("""  if(w==='f'&&FF3C){VSV.f=ffVerdict(FF3C);const v=$('vsf');if(v)v.innerHTML=VSV.f}
+  if(save){""", """  if(w==='f'&&FF3C){VSV.f=ffVerdict(FF3C);const v=$('vsf');if(v)v.innerHTML=VSV.f}
+  if(w==='b'&&BS)bsLive();
+  if(save){""")
+rep("""  const at=(tr,x)=>{const b=tr.getBoundingClientRect();return Math.max(1,Math.min(6,Math.round((x-b.left)/Math.max(1,b.width)*5)+1))};""",
+  """  const at=(tr,x)=>{const b=tr.getBoundingClientRect(),M=HMAX[tr.dataset.w];return Math.max(1,Math.min(M,Math.round((x-b.left)/Math.max(1,b.width)*(M-1))+1))};""")
+rep("""else q=Math.min(6,Math.max(p,q+d));hrsSet(w,p,q,true)});""", """else q=Math.min(HMAX[w],Math.max(p,q+d));hrsSet(w,p,q,true)});""")
+
+# Best source: verdict, ranking and day by day follow the slider
+rep("""function bsVerdict(j){
+  const n=j.temp.n,t=j.temp.rank[0],f=j.feels&&j.feels.rank[0];if(!n||!t)return '';""",
+  """function bsVerdict(j){
+  const T=bsCol('temp'),F=j.feels?bsCol('feels'):null,n=T.n,t=T.rank[0],f=F&&F.rank[0];if(!n||!t)return '';""")
+rep("""  return VL(n<14?'a':'g',b,j.temp.hours.toLocaleString()+' hours over '+n+' day'+(n===1?'':'s')+', scored 1 to 24 hours ahead'+(n<14?' · early days, so the order can still change':''));""",
+  """  return VL(n<14?'a':'g',b,T.hours.toLocaleString()+(T.part?' forecasts':' hours')+' over '+n+' day'+(n===1?'':'s')+', scored '+(T.part?hrsTxt('b',1):'1 to 24 hours ahead')+(n<14?' · early days, so the order can still change':''));""")
+rep("""function bsDays(j){
+  const col=j[BSD];if(!col.series.length)return '';""", """function bsDays(j){
+  const col=bsCol(BSD);if(!col.series.length)return '';""")
+rep("""  return '<div class="ph2">Day by day<small>average miss, all hours 1–24 h ahead</small></div>'+""",
+  """  return '<div class="ph2">Day by day<small>average miss, '+(col.part?'forecasts made '+hrsTxt('b',1):'all hours 1–24 h ahead')+'</small></div>'+""")
+rep("""    '<div class="pnote ab">Green marks the closest source that day. Each day averages every finished hour, scored at every lead from 1 to 24 hours ahead.</div>';""",
+  """    '<div class="pnote ab">Green marks the closest source that day. Each day averages every finished hour, scored at every lead from '+hrsTxt('b',1).replace(' ahead','')+' ahead (pick them with the Hours ahead slider).'+(col.part?' Only the last 60 days are listed, so with part of the range picked the day count and Closest of the three cover those days.':'')+'</div>';""")
+rep("""function renderBest(){
+  const j=BS,n=j.temp.n;let o=bsVerdict(j);
+  if(!n)o+=""", """function bsBody(j){
+  const T=bsCol('temp'),n=T.n;let o='';
+  if(!j.temp.n)o+=""")
+rep("""    o+='<div class="pmeta">'+j.temp.hours+' finished hour'+(j.temp.hours===1?'':'s')+' scored over '+n+' day'+(n===1?'':'s')+', since '+dDay(j.temp.since)+'. Tap a source to see why.</div>';
+    o+='<div class="bsg">'+['temp','feels'].map(c=>{const col=j[c];
+      return '<div class="bsc"><h4>'+BSC[c]+'</h4><div class="bss">average miss, every hour, 1–24 h ahead</div>'+""",
+  """    if(!T.rank.length)return o+'<div class="ebox">Nothing scored '+hrsTxt('b',1)+' yet: try a wider range</div>';
+    o+='<div class="pmeta">'+(T.part?T.hours.toLocaleString()+' forecasts made '+hrsTxt('b',1)+' scored over '+n+' day'+(n===1?'':'s'):j.temp.hours+' finished hour'+(j.temp.hours===1?'':'s')+' scored over '+n+' day'+(n===1?'':'s'))+', since '+dDay(T.since)+'. Tap a source to see why.</div>';
+    o+='<div class="bsg">'+['temp','feels'].map(c=>{const col=bsCol(c);
+      return '<div class="bsc"><h4>'+BSC[c]+'</h4><div class="bss">average miss, '+(col.part?'forecasts made '+hrsTxt('b',1):'every hour, 1–24 h ahead')+'</div>'+""")
+rep("""    o+=bsDays(j);
+  }
+  o+=bsSaving(j);""", """    o+=bsDays(j);
+  }
+  return o;
+}
+// v1.35: the Hours ahead slider (1-24 h) re-scores Best source from the per-hour totals the Mac mini sends from server v1.21
+const bsHasBy=()=>!!(BS&&BS.temp.rank.length&&BS.temp.rank[0].by);
+function bsCol(c){
+  const col=BS[c],r=HRS.b;if(!col||!hrsPart(r,'b')||!bsHasBy())return col;
+  const a=r[0]-1,e=r[1],sum=(A,f)=>A.reduce((s,x)=>s+f(x),0),K=['om','ec','tf'];
+  const series=col.series.map(d=>{if(!d.ln)return null;const n=sum(d.ln.slice(a,e),x=>x);if(!n)return null;const o={date:d.date};
+    K.forEach(k=>o[k]=+(sum(d.la[k].slice(a,e),x=>x)/n).toFixed(2));o.best=new Set(K.map(k=>o[k])).size>1?K.reduce((m,k)=>o[k]<o[m]?k:m):null;return o}).filter(Boolean);
+  const rank=col.rank.map(x=>{const B=x.by.slice(a,e),n=sum(B,y=>y[0]);if(!n)return null;let bl=[];
+    if(r[1]-r[0]<6)bl=B.map((y,i)=>[(r[0]+i)+' h',y[0]?y[1]/y[0]:null]);
+    else for(let s0=1;s0<=24;s0+=6){const lo=Math.max(s0,r[0]),hi=Math.min(s0+5,r[1]);if(lo>hi)continue;const Y=x.by.slice(lo-1,hi),m=sum(Y,y=>y[0]);bl.push([lo===hi?lo+' h':lo+'–'+hi+' h',m?sum(Y,y=>y[1])/m:null])}
+    return {k:x.k,mae:+(sum(B,y=>y[1])/n).toFixed(2),bias:+(sum(B,y=>y[2])/n).toFixed(2),within1:sum(B,y=>y[3])/n,worst:Math.max(...B.map(y=>y[4])),
+      wins:series.filter(d=>d.best===x.k).length,bl,pairs:n}}).filter(Boolean).sort((p,q)=>p.mae-q.mae||p.worst-q.worst);
+  return {part:true,n:series.length,hours:rank.length?rank[0].pairs:0,since:series.length?series[0].date:col.since,today:col.today,rank,series};
+}
+function bsLive(){const y=$('pbd').scrollTop,v=$('bsvl'),b=$('bsbody');if(v)v.innerHTML=bsVerdict(BS);if(b)b.innerHTML=bsBody(BS);$('pbd').scrollTop=y}
+function renderBest(){
+  const j=BS;let o='<div id="bsvl">'+bsVerdict(j)+'</div>';
+  if(bsHasBy())o+=hrsSlider('b');
+  else if(j.temp.n)o+='<div class="pnote">The Hours ahead slider needs the Mac mini server v1.21 or newer: copy the new tempest_server.py over and restart it.</div>';
+  o+='<div id="bsbody">'+bsBody(j)+'</div>';
+  o+=bsSaving(j);""")
+# Why details
+rep("""  const col=BS[c],i=col.rank.findIndex(x=>x.k===k);if(i<0)return;""", """  const col=bsCol(c),i=col.rank.findIndex(x=>x.k===k);if(i<0)return;""")
+rep("""  const BL=['1–6 h','7–12 h','13–18 h','19–24 h'],bv=r.bands.map((v,x)=>[v,x]).filter(x=>x[0]!=null);
+  if(bv.length>1){const b=bv.reduce((a,x)=>x[0]<a[0]?x:a),wo=bv.reduce((a,x)=>x[0]>a[0]?x:a);
+    w+=' '+(wo[0]-b[0]<.15?'It is about as good near term as a day out.':'It is best '+BL[b[1]]+' ahead ('+dgF(b[0])+') and weakest '+BL[wo[1]]+' ahead ('+dgF(wo[0])+').')}""",
+  """  const BL0=['1–6 h','7–12 h','13–18 h','19–24 h'],BLL=r.bl||r.bands.map((v,x)=>[BL0[x],v]),bv=BLL.map((v,x)=>[v[1],x]).filter(x=>x[0]!=null);
+  if(bv.length>1){const b=bv.reduce((a,x)=>x[0]<a[0]?x:a),wo=bv.reduce((a,x)=>x[0]>a[0]?x:a);
+    w+=' '+(wo[0]-b[0]<.15?(col.part?'It is about as good across the hours picked.':'It is about as good near term as a day out.'):'It is best '+BLL[b[1]][0]+' ahead ('+dgF(b[0])+') and weakest '+BLL[wo[1]][0]+' ahead ('+dgF(wo[0])+').')}""")
+rep("""  const rows=[...r.bands.map((v,x)=>[BL[x]+' ahead',v==null?'–':dgF(v)]),""", """  const rows=[...BLL.map(v=>[v[0]+' ahead',v[1]==null?'–':dgF(v[1])]),""")
+rep("""'</h3><div class="chs">'+BSC[c]+' · '+ordW(i+1)+' of '+col.rank.length+' · '+col.hours+' hours over '+col.n+' day'+(col.n===1?'':'s')+' since '+dDay(col.since)+'</div></div>'+""",
+  """'</h3><div class="chs">'+BSC[c]+' · '+ordW(i+1)+' of '+col.rank.length+' · '+(col.part?col.hours.toLocaleString()+' forecasts made '+hrsTxt('b',1):col.hours+' hours')+' over '+col.n+' day'+(col.n===1?'':'s')+' since '+dDay(col.since)+'</div></div>'+""")
+# guide
+rep("""Temperature and Feels Like sit in two columns, best first, all time, with a day-by-day table below.""",
+  """Temperature and Feels Like sit in two columns, best first, all time, with a day-by-day table below. The Hours ahead slider above them picks which forecasts count (drag either end, or tap 1–3, 4–6, 1–6 or All, which is 1–24 h); the verdict, ranking, Why and day-by-day table all follow it, and it remembers your choice (needs Mac mini server v1.21).""")
+
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")
