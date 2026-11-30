@@ -820,5 +820,27 @@ rep("</script></body></html>", JS132 + "</script></body></html>")
 rep("They are saved every hour from the day it is switched on, so it fills in over weeks.",
     "Above each section’s cards, the Hours ahead slider picks which forecasts count: drag either end, or tap 1–3, 4–6 or All. The Best badges, the verdict line, View data and the Miss by hours ahead chart (the other hours fade) all follow it, and each section remembers its own choice. They are saved every hour from the day it is switched on, so it fills in over weeks.")
 
+# ---------------- v1.33: a verdict line for feels-like too, under the temperature one; it follows the Feels-like slider ----------------
+rep("""PB().innerHTML='<div id="vsv">'+VSV.last+'</div>""", """PB().innerHTML='<div id="vsv">'+VSV.last+'</div><div id="vsf">'+(VSV.f||'')+'</div>""")
+rep("FF3C=c;ff3Last=ff3HTML(c);const b=$('ff3box');",
+    "FF3C=c;ff3Last=ff3HTML(c);VSV.f=ffVerdict(c);{const v=$('vsf');if(POP.tok===tok&&v)v.innerHTML=VSV.f}const b=$('ff3box');")
+rep("VSV.last='';", "VSV.last='';VSV.f='';", 2)
+rep("  if(w==='t'&&TF3C){VSV.last=vsVerdict(TF3C);const v=$('vsv');if(v)v.innerHTML=VSV.last}",
+    "  if(w==='t'&&TF3C){VSV.last=vsVerdict(TF3C);const v=$('vsv');if(v)v.innerHTML=VSV.last}\n  if(w==='f'&&FF3C){VSV.f=ffVerdict(FF3C);const v=$('vsf');if(v)v.innerHTML=VSV.f}")
+JS133 = r"""
+// ---------------- v1.33: feels-like verdict line (same wording as temperature, scored over the Feels-like slider's hours) ----------------
+function ffVerdict(c){
+  if(!c.matched)return '';
+  const A=hrsAgg(c,'f'),nm=k=>'<span style="color:'+SRC[k][1]+'">'+SRC[k][0]+'</span>';
+  const rk=K3.map(k=>[k,A[k+'_mae']]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);if(!rk.length)return '';
+  const own=k=>k==='lrn'||k==='loc',top=rk[0],mi=rk.findIndex(x=>own(x[0])),mine=rk[mi];
+  const b=own(top[0])?nm(top[0])+' is the closest on feels-like, missing by '+dgF(top[1])+' on average':
+    nm(top[0])+' is the closest on feels-like ('+dgF(top[1])+')'+(mine?'; your best, '+nm(mine[0])+', is '+ordW(mi+1)+' at '+dgF(mine[1]):'');
+  return VL(own(top[0])?'g':'a',b,(A.n||0).toLocaleString()+' hours compared, '+hrsTxt('f',1)+' · '+winTxt()+(c.matched<300?' · early days':''));
+}
+"""
+rep("</script></body></html>", JS133 + "</script></body></html>")
+rep("The Best badges, the verdict line, View data", "The Best badges, the verdict lines (temperature, then feels-like), View data")
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")
