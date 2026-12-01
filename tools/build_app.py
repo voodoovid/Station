@@ -266,7 +266,7 @@ const NTABS=[['mine','My forecast','How accurate is my forecast? Against others,
   ['system','System','Is everything working? Connections, forecast saving, battery and settings',()=>openConn()]];
 const NKEY={forecasts:'mine',health:'system',station:'mine',settings:'system'};
 const NSUB={vs:'<span class="y">Amankenzie</span> vs Tempest vs Environment Canada',hours:'Each hour ahead, scored against your station',learn:'Learning forecast against classic',
-  best:'Which outside forecast is best here',rain:'Manual gauge vs Station and Tempest',records:'Records, week on week and rain by month',system:'Connections, battery and settings'};
+  best:'Which outside forecast is best here',rain:'Manual gauge vs Station raw and Tempest',records:'Records, week on week and rain by month',system:'Connections, battery and settings'};
 const MINE=[['vs','Against others','Your forecast against Tempest and Environment Canada, 1 to 6 hours ahead'],
   ['hours','Hour by hour','How each of the 6 hours ahead did, and the most recent forecasts'],
   ['learn','Learning test','Learning against classic: the backtest']];
@@ -527,6 +527,8 @@ function rainVerdict(j){
   if(j.online_n==null||(j.err&&!j.online_n))return VL('r','Today’s rain can’t be compared right now',j.err||'No online readings yet');
   const a=j.station_mm,b=j.online_mm,gap=Math.abs(a-b),ok=gap<=Math.max(0.3,Math.max(a,b)*0.05),mm=v=>v.toFixed(1)+' mm';
   const T=j.totals,all=T&&T.rows&&T.rows.length?T.rows[T.rows.length-1]:null;
+  // v1.36: with corrected rain (server v1.22) Station's rain is Tempest online's, so raw differing from online is expected, not an issue
+  if(j.rain_fix&&!j.err)return VL('g','Rain is corrected: Tempest online, minute by minute','Today: Station raw '+mm(a)+', Tempest online '+mm(b)+(all&&all.online>0?' · everything saved: raw reads ×'+(all.station/all.online).toFixed(2)+' online':'')+' · minutes not online yet use raw ÷ '+j.rain_fix.hub_factor.toFixed(2));
   const hd=a<0.05&&b<0.05?'No rain today on Station or Tempest online':ok?'Today’s rain agrees: Station '+mm(a)+', Tempest online '+mm(b):'Today’s rain differs: Station '+mm(a)+', Tempest online '+mm(b);
   return VL(ok?'g':'r',hd,all&&all.online>0?'Everything saved: Station '+mm(all.station)+' against '+mm(all.online)+' online, so Station reads ×'+(all.station/all.online).toFixed(2):'');
 }

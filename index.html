@@ -46,7 +46,7 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
    the token are stored only in this browser. */
 (function(){
   'use strict';
-  const APP_V='v1.35', SRV_NEED='v1.20';
+  const APP_V='v1.36', SRV_NEED='v1.20';
   const API='https://api.github.com/repos/voodoovid/logs', BRANCH='live', PORT=8124;
   const K_ADDR='station.macAddr', K_TOK='station.githubToken', K_OLD='remoteTest.githubToken', K_FORCE='station.forceOnline';
   const PROBE_MS=1800, WATCH_MS=4000, MAN_MS=60000, RECHECK_MS=60000;
@@ -907,24 +907,24 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
 .hrlb span.in{color:var(--tx);font-weight:700}
 </style></head><body><div class="wrap">
 <header>
-  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.35</small></h1><div class="sub" id="sub">Loading…</div></div>
+  <div class="tt"><h1 class="stn"><span class="y">Station</span> History <small class="vv">v1.36</small></h1><div class="sub" id="sub">Loading…</div></div>
   <button class="fbtn" id="fbtn" aria-label="To Station Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></button><div class="hctl"><button class="ibtn lb" id="cbtn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="hdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="gbtn" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="hgear" type="button" aria-label="Settings" data-hint="Settings: data source and station elevation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button><div class="seg" id="seg"></div></div>
 </header>
 <div class="tiles" id="tiles"></div>
 <div id="charts"></div>
-<div class="ver"><span class="y">Amankenzie</span> Local History v1.35 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
+<div class="ver"><span class="y">Amankenzie</span> Local History v1.36 &middot; <button type="button" class="srclink" id="srcbtn" data-hint="Data source: live from the Mac mini or the online copy">Checking…</button> &middot; <a href="#health" id="ctl">connection test</a><br>Tap Details on any chart for more, or press and hold it</div>
 </div>
 <div id="fc" role="dialog" aria-label="Station forecast"><div class="wrap">
-  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.35</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
+  <div class="fhead"><div class="tt"><h1 class="stn"><span class="y">Station</span> Forecast <small class="vv">v1.36</small></h1><div class="sub" id="fsub">Next 6 hours from your station only</div></div>
   <button class="fbtn" id="fclose" type="button" aria-label="To Station History"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">History</b></span></button>
   <div class="fbar"><button class="ibtn lb" id="fstn" type="button" aria-label="Station window: my forecast, best source, rain check, records and system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i><i class="hdot" id="fhdot"></i><i class="gdot"></i></button><button class="ibtn q lb" id="fguide" type="button" aria-label="User's guide">?<span class="cap">Guide</span></button><button class="ibtn lb" id="fgear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cap">Settings</span><i class="gdot"></i></button></div></div>
   <div id="fbody"><div class="wait">Loading…</div></div>
-  <div class="ver"><span class="y">Amankenzie</span> Local History v1.35<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
+  <div class="ver"><span class="y">Amankenzie</span> Local History v1.36<span class="vx"> &middot; your own forecast runs on the Mac mini and uses only your station</span></div>
 </div></div>
 <div id="fset" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet"><div class="fhead"><h2>Settings</h2><button class="xbtn" id="fsclose" type="button" data-hint="Close Settings">Done</button></div><div id="fsetbody"></div></div></div>
-<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.35</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="ibtn q lb" id="dguide" type="button" aria-label="User’s guide" data-hint="Open the guide at Chart details">?<span class="cap">Guide</span></button><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
+<div id="dp" role="dialog" aria-label="Chart details"><div class="dwin" id="dwin"><div class="dhead"><div class="wrap dhw"><div class="tt"><h1 class="stn"><span class="y" id="dpt">Details</span> <small class="vv">v1.36</small></h1><div class="sub" id="dps"></div></div><div class="dctl"><div class="seg" id="dseg"></div><button class="ibtn q lb" id="dguide" type="button" aria-label="User’s guide" data-hint="Open the guide at Chart details">?<span class="cap">Guide</span></button><button class="xbtn" id="dpclose" type="button">Close</button></div></div></div><div class="wrap dbody" id="dpb"></div></div></div>
 <div id="gd" hidden role="dialog" aria-modal="true" aria-labelledby="gdt"><div class="gc">
-  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.35</p></div><button id="gdx" type="button">Done</button></div>
+  <div class="gh"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div class="gt"><h2 id="gdt">Quick Guide</h2><p><b>Station</b> History &amp; Forecast &middot; v1.36</p></div><button id="gdx" type="button">Done</button></div>
   <div class="gb">
     <div class="gs">Both pages</div>
     <div class="gi"><div class="gv"><div class="fbtn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg><span class="ft"><b class="to">To:</b><b class="st">Station</b><b class="w">Forecast</b></span></div></div><div class="gx"><b>Switch pages</b><span>Jump between Station History and Station Forecast. The other page has the matching button.</span></div></div>
@@ -935,7 +935,7 @@ html #bd{padding:calc(var(--sat,env(safe-area-inset-top)) + 12px) 18px calc(env(
     <div class="gi"><div class="gv"><span class="ibtn alert lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="gdot"></i></span></div><div class="gx"><b>Station window</b><span>The Station button opens the same window on both pages. Its five tabs each answer one question: My forecast (how accurate is it?), Best source (which outside forecast is best here?), Rain check (is the rain right?), Records, and System (is everything working?). Tap a tab to switch without closing. Each tab opens with a one-line verdict, and the explanations are folded behind About this: tap it to read them. A range picked on one tab is used on every tab. The button’s dot shows the last check. A red dot on the left (and on the System tab) means the battery is low.</span></div></div>
     <div class="gi"><div class="gv"><span class="mp"><i class="dot g"></i><i class="dot a"></i><i class="dot r"></i></span></div><div class="gx"><b>System tab</b><span>The Station button’s small dot shows the last check: green working, amber worth a look, red can’t reach the Mac mini or no recent reading. Connections: red means something can’t be reached; amber means versions differ, so close and reopen the app. Every forecast-saving light is here, with one Check forecasts now button, followed by the battery and Settings (data source and station elevation). Data checks never turn the result red: amber means repeat readings (ignored in every total) or today’s rain differs from Tempest online.</span></div></div>
     <div class="gi"><div class="gv"><div class="bsr first" style="--rc:#ff9f6b;width:150px;pointer-events:none"><span class="bsn">1</span><span class="bsm">Open-Meteo GEM</span></div></div><div class="gx"><b>Best source tab</b><span>Ranks Open-Meteo GEM, Environment Canada and Tempest online hour by hour: every finished hour is checked against each one’s forecast from 1 up to 24 hours before, against what your station measured. Temperature and Feels Like sit in two columns, best first, all time, with a day-by-day table below. The Hours ahead slider above them picks which forecasts count (drag either end, or tap 1–3, 4–6, 1–6 or All, which is 1–24 h); the verdict, ranking, Why and day-by-day table all follow it, and it remembers your choice (needs Mac mini server v1.21). Tap a source (Why) for why it ranks there (including how it does near term versus a day out). Below the ranking: Tempest against Environment Canada over their longer range. The saving lights are on the System tab.</span></div></div>
-    <div class="gi"><div class="gv"><span class="ibtn rt lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i></span></div><div class="gx"><b>Rain check tab</b><span>With today’s rain hour by hour against Tempest online. Pick a start time and empty your manual gauge then; Station and Tempest online both count from 0. To finish, enter the gauge’s rain and tap Stop: it shows how far each is from the gauge. A yellow dot on the Station button means a test is scheduled or running.</span></div></div>
+    <div class="gi"><div class="gv"><span class="ibtn rt lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="cap">Station</span><i class="rdot"></i></span></div><div class="gx"><b>Rain check tab</b><span>Charts, records and totals use corrected rain: Tempest online minute by minute, with the hub’s own reading divided by its over-read from your gauge tests (about 1.27) for minutes not online yet. This tab keeps the hub’s raw readings (Station raw) so they can still be checked, with today’s rain hour by hour against Tempest online. Pick a start time and empty your manual gauge then; Station raw and Tempest online both count from 0. To finish, enter the gauge’s rain and tap Stop: it shows how far each is from the gauge. A yellow dot on the Station button means a test is scheduled or running.</span></div></div>
     <div class="gi"><div class="gv"><span class="ibtn"></span></div><div class="gx"><b>Records tab</b><span>Opens with this week against last week in one line. Below it: the week-on-week table, every record since logging began with its date, and rain by month.</span></div></div>
     <div class="gs">Station Forecast</div>
     <div class="gi"><div class="gv"><div class="mh"><div>8pm<b>8°</b><i><u style="width:25%"></u></i>25%</div><div>9pm<b>7°</b><i><u style="width:40%"></u></i>40%</div></div></div><div class="gx"><b>Next 6 hours</b><span>One card per hour: temperature, rain chance and wind. Built only from your own station.</span></div></div>
@@ -1997,7 +1997,7 @@ function tabbed(key){
   $('ptabs').hidden=false;
 }
 // ---- connection test ----
-const PAGE_V='v1.35';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
+const PAGE_V='v1.36';const SRV_NEED=STN.SRV_NEED;const srvOK=v=>STN.vnum(v)>=STN.vnum(SRV_NEED);
 async function probe(url,ms){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||6000),t0=performance.now();
   try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -2018,7 +2018,7 @@ function connRows(rs){
 async function openConn0(){
   const rs=[{k:'Mac mini server',s:'w',v:'checking…'},{k:'Database',s:'w',v:'checking…'},{k:'Live station reading',s:'w',v:'checking…'},
             {k:'Forecast engine',s:'w',v:'checking…'},{k:'Clock match',s:'w',v:'checking…'},{k:'Tempest cloud forecast',s:'w',v:'checking…'},{k:'Environment Canada forecast',s:'w',v:'checking…'},{k:'Online copy',s:'w',v:'checking…'},
-            {k:'Duplicate readings (24 h)',s:'w',v:'checking…',d:1},{k:'Rain today (Station vs Tempest online)',s:'w',v:'checking…',d:1}];
+            {k:'Duplicate readings (24 h)',s:'w',v:'checking…',d:1},{k:'Rain today (Station raw vs Tempest online)',s:'w',v:'checking…',d:1}];
   const tok=openPop('Connection test','Station History to your Mac mini',true,'<div id="crw">'+connRows(rs)+'</div>'+
     '<div class="ckrow"><button class="gobtn" id="tfrun" type="button" data-hint="Fetch every outside forecast now and run the checks again">Check forecasts now</button><span class="pnote" style="margin:0;flex:1;min-width:220px">Fetches every outside forecast right now, then runs every check again.</span></div>'+
     '',true);
@@ -2051,7 +2051,8 @@ async function openConn0(){
     if(!j.setup)set(9,'a','Not set up · needs tempest_cloud.json');
     else if(j.online_n==null||(j.err&&!j.online_n))set(9,'r',j.err||'No online readings yet');
     else{const a=j.station_mm,b=j.online_mm,gap=Math.abs(a-b),ok=gap<=Math.max(0.3,Math.max(a,b)*0.05),mm=v=>v.toFixed(1)+' mm';
-      set(9,j.err||!ok?'a':'g','Station '+mm(a)+' · online '+mm(b)+' · '+mm(gap)+' apart'+(j.err?' · last update failed: '+j.err:''))}}
+      if(j.rain_fix&&!j.err)set(9,'g','Corrected with Tempest online · raw '+mm(a)+' · online '+mm(b));else
+      set(9,j.err||!ok?'a':'g','Station raw '+mm(a)+' · online '+mm(b)+' · '+mm(gap)+' apart'+(j.err?' · last update failed: '+j.err:''))}}
   catch(e){set(9,'r',e.name==='AbortError'?'timed out':e.message)}})());
   // v1.19: the online copy (pushed to the private Logs repo every 15 minutes)
   jobs.push((async()=>{try{const {j}=await probe('/api/pushstatus');
@@ -2069,29 +2070,32 @@ function rainTodayHTML(j){
   const a=j.station_mm,b=j.online_mm,gap=Math.abs(a-b),ok=gap<=Math.max(0.3,Math.max(a,b)*0.05),mm=v=>v.toFixed(1)+' mm';
   const hr=t=>new Date(t*1000).toLocaleTimeString([], {hour:'numeric'}).replace(' ','').toLowerCase(),ratio=(x,y)=>y>0?'×'+(x/y).toFixed(2):'–';
   const sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' mm';
-  return '<div class="cr"><span class="dot '+(j.err||!ok?'a':'g')+'"></span><span class="k">Since midnight</span><span class="v">Station '+mm(a)+' · online '+mm(b)+' · '+mm(gap)+' apart'+(j.err?' · last update failed: '+j.err:'')+'</span></div>'+
-    '<div class="cr"><span class="dot '+(ok?'g':'a')+'"></span><span class="k">Difference</span><span class="v">'+sgn(a-b)+' (Station − online) · Station '+ratio(a,b)+' online</span></div>'+
-    (j.hours.length?'<table class="ctb"><tr><th>Hour</th><th>Station</th><th>Online</th><th>Station ÷ online</th></tr>'+j.hours.map(h=>'<tr><td>'+hr(h.t)+'</td><td>'+h.station.toFixed(1)+'</td><td>'+h.online.toFixed(1)+'</td><td>'+ratio(h.station,h.online)+'</td></tr>').join('')+'</table>':'')+
+  return '<div class="cr"><span class="dot '+(j.err||!ok?'a':'g')+'"></span><span class="k">Since midnight</span><span class="v">Station raw '+mm(a)+' · online '+mm(b)+' · '+mm(gap)+' apart'+(j.err?' · last update failed: '+j.err:'')+'</span></div>'+
+    '<div class="cr"><span class="dot '+(ok?'g':'a')+'"></span><span class="k">Difference</span><span class="v">'+sgn(a-b)+' (Station raw − online) · Station raw '+ratio(a,b)+' online</span></div>'+
+    (j.hours.length?'<table class="ctb"><tr><th>Hour</th><th>Station raw</th><th>Online</th><th>Raw ÷ online</th></tr>'+j.hours.map(h=>'<tr><td>'+hr(h.t)+'</td><td>'+h.station.toFixed(1)+'</td><td>'+h.online.toFixed(1)+'</td><td>'+ratio(h.station,h.online)+'</td></tr>').join('')+'</table>':'')+
     '<div class="pnote ab">Rain since midnight in mm. '+j.matched_n.toLocaleString()+' minutes are in both records ('+mm(j.matched_station_mm)+' vs '+mm(j.matched_online_mm)+') and '+j.differ_n.toLocaleString()+' of them differ. '+
-    'Rain only Station has: '+mm(j.station_only_mm)+'; only online: '+mm(j.online_only_mm)+'. Wet on Station but dry online: '+j.station_wet_online_dry+' min; the reverse: '+j.online_wet_station_dry+' min. '+
-    j.saved.toLocaleString()+' online readings saved. Green within 0.3 mm or 5%.</div>'+rainTotalsHTML(j);
+    'Rain only Station raw has: '+mm(j.station_only_mm)+'; only online: '+mm(j.online_only_mm)+'. Wet on Station raw but dry online: '+j.station_wet_online_dry+' min; the reverse: '+j.online_wet_station_dry+' min. '+
+    j.saved.toLocaleString()+' online readings saved. Green within 0.3 mm or 5%.</div>'+rainFixHTML(j)+rainTotalsHTML(j);
 }
+// v1.22: charts, records and totals use corrected rain; this tab keeps the hub's raw readings to compare
+function rainFixHTML(j){const f=j.rain_fix;if(!f)return '';
+  return '<div class="cr"><span class="dot g"></span><span class="k">Corrected rain</span><span class="v">Charts, records and totals use Tempest online minute by minute; Station raw ÷ '+f.hub_factor.toFixed(2)+' fills minutes not yet online</span></div>'}
 // v1.08: rain totals for 7 days, 30 days and everything saved, Station against Tempest online (added up in the background on the Mac mini)
 function rainTotalsHTML(j){
-  const T=j.totals,head='<div class="ph2">Rain totals<small>Station against Tempest online</small></div>';
+  const T=j.totals,head='<div class="ph2">Rain totals<small>Station raw against Tempest online</small></div>';
   if(!T)return head+'<div class="pnote">Adding up the saved readings… this fills in by itself.</div>';
   const mm=v=>v.toFixed(1),sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),ratio=(x,y)=>y>0?'×'+(x/y).toFixed(2):'–',
     dt=t=>t?new Date(t*1000).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'}):'–';
-  return head+'<table class="ctb"><tr><th>Period</th><th>Station</th><th>Online</th><th>Difference</th><th>Station ÷ online</th></tr>'+
+  return head+'<table class="ctb"><tr><th>Period</th><th>Station raw</th><th>Online</th><th>Difference</th><th>Raw ÷ online</th></tr>'+
     T.rows.map(r=>'<tr><td>'+r.k+'</td><td>'+mm(r.station)+'</td><td>'+mm(r.online)+'</td><td>'+sg(r.station-r.online)+'</td><td>'+ratio(r.station,r.online)+'</td></tr>').join('')+'</table>'+
     '<div class="pnote ab">Rain in mm. Station readings saved since '+dt(T.first_station)+'; Tempest online since '+dt(T.first_online)+'. '+
     T.rows.map(r=>r.k+': '+r.station_n.toLocaleString()+' Station and '+r.online_n.toLocaleString()+' online readings').join(' · ')+
     '. Totals update about every 5 minutes.</div>';
 }
 async function openRain(){
-  const tok=openPop('Rain test','Your manual gauge against Station and Tempest online',true,
+  const tok=openPop('Rain test','Your manual gauge against Station raw and Tempest online',true,
     '<div id="rnv"></div><div id="rtw"><div class="rtc"><div class="rth"><span><span class="y">Rain</span> test</span></div><p>Loading…</p></div></div>'+
-    '<div class="ph2">Rain today<small>Station against Tempest online, hour by hour</small></div><div id="rnw"><div class="pnote">Loading…</div></div>'+
+    '<div class="ph2">Rain today<small>Station raw against Tempest online, hour by hour</small></div><div id="rnw"><div class="pnote">Loading…</div></div>'+
     '<div class="pnote"><span class="y">Amankenzie</span> Local History '+PAGE_V+'</div>',true);
   tabbed('rain');
   RT.tok=tok;rtLoad();
@@ -2129,7 +2133,7 @@ function rtPast(j){
   const H=(j.history||[]).filter(x=>!(j.state==='stopped'&&x.id===j.id));if(!H.length)return '';
   return '<div class="ph2">Past tests<small>'+H.length+' saved</small></div>'+H.map(x=>{const g=x.gauge_mm||0,on=x.online_setup&&x.online_n?x.online_mm:null;
     return '<div class="rtc rtp"><div class="rth"><span>'+rtWhen(x.start)+' to '+rtWhen(x.stop)+'</span><span class="rs">'+rtSpan(x.stop-x.start)+'</span></div>'+
-      '<table class="ctb"><tr><th>Source</th><th>mm</th><th>Vs gauge</th></tr><tr class="tot"><td>Your gauge</td><td>'+g.toFixed(1)+'</td><td></td></tr><tr><td>Station</td>'+rtVs(g,x.station_mm)+'</tr><tr><td>Tempest online</td>'+rtVs(g,on)+'</tr></table>'+
+      '<table class="ctb"><tr><th>Source</th><th>mm</th><th>Vs gauge</th></tr><tr class="tot"><td>Your gauge</td><td>'+g.toFixed(1)+'</td><td></td></tr><tr><td>Station raw</td>'+rtVs(g,x.station_mm)+'</tr><tr><td>Tempest online</td>'+rtVs(g,on)+'</tr></table>'+
       '<div class="set"><button type="button" class="alt" data-rt="del" data-id="'+x.id+'" data-hint="Delete this saved test">'+(RT.del===x.id?'Tap again to delete':'Delete test')+'</button></div></div>'}).join('')}
 function rtLocal(t){const d=new Date(t*1000),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
 function rtParse(v){const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime()/1000:null}
@@ -2137,12 +2141,12 @@ function rtDefault(){const d=new Date();d.setSeconds(0,0);const t=new Date(d);t.
   if(t<=d){d.setMinutes(Math.ceil((d.getMinutes()+1)/5)*5);return d.getTime()/1000}return t.getTime()/1000}
 function rtDays(j){if(!j.days||!j.days.length)return '';
   const dn=d=>new Date(d+'T12:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
-  return '<table class="ctb"><tr><th>Day</th><th>Station</th><th>Online</th><th>Difference</th></tr>'+j.days.map(x=>'<tr><td>'+dn(x.d)+'</td><td>'+x.station.toFixed(1)+'</td><td>'+x.online.toFixed(1)+'</td><td>'+rtDiff(x.station-x.online)+'</td></tr>').join('')+
+  return '<table class="ctb"><tr><th>Day</th><th>Station raw</th><th>Online</th><th>Difference</th></tr>'+j.days.map(x=>'<tr><td>'+dn(x.d)+'</td><td>'+x.station.toFixed(1)+'</td><td>'+x.online.toFixed(1)+'</td><td>'+rtDiff(x.station-x.online)+'</td></tr>').join('')+
     '<tr class="tot"><td>Total</td><td>'+j.station_mm.toFixed(1)+'</td><td>'+j.online_mm.toFixed(1)+'</td><td>'+rtDiff(j.station_mm-j.online_mm)+'</td></tr></table>'}
 // v1.10: Difference column (Station minus online) in the running test's day table
 const rtDiff=d=>(d>=0?'+':'−')+Math.abs(d).toFixed(1)
 function rtNotes(j){let n='';
-  if(!j.online_setup)n+='<p class="err">Tempest online isn’t set up (tempest_cloud.json), so only Station is counted.</p>';
+  if(!j.online_setup)n+='<p class="err">Tempest online isn’t set up (tempest_cloud.json), so only Station raw is counted.</p>';
   else if(j.online_err)n+='<p class="err">Tempest online: last update failed · '+j.online_err+'</p>';
   const end=j.stop||j.now;if(j.online_setup&&j.last_online&&j.last_online<end-900)n+='<p>Tempest’s online readings so far run to '+rtWhen(j.last_online)+'; they’re saved about hourly, so the online total can lag.</p>';
   return n}
@@ -2150,21 +2154,21 @@ function rtRender(j){
   if(POP.tok!==RT.tok||!$('rtw'))return;
   let b='',badge='';
   if(j.state==='none'){
-    b='<p>Compares your manual gauge with <b>Station</b> and <b>Tempest online</b>. Both start from 0 at the time you pick. Empty the gauge at that time.</p>'+
+    b='<p>Compares your manual gauge with <b>Station raw</b> (the hub’s own readings) and <b>Tempest online</b>. Both start from 0 at the time you pick. Empty the gauge at that time.</p>'+
       '<div class="set"><input type="datetime-local" id="rtS" value="'+rtLocal(rtDefault())+'"><button type="button" data-rt="start">Set start</button><button type="button" class="alt" data-rt="now">Start now</button></div>';
   }else if(j.state==='scheduled'){badge='<span class="rs">Scheduled</span>';
     b='<p>Starts <b>'+rtWhen(j.start)+'</b>, in '+rtSpan(j.start-j.now)+'. Empty the gauge just before then.</p><div class="set"><button type="button" class="alt" data-rt="clear">Cancel test</button></div>';
   }else if(j.state==='running'){badge='<span class="rs on">Running</span>';
-    b='<p>Since <b>'+rtWhen(j.start)+'</b> ('+rtSpan(j.now-j.start)+'): Station <b>'+rtMM(j.station_mm)+'</b> · online <b>'+rtMM(j.online_mm)+'</b></p>'+rtDays(j)+rtNotes(j)+
+    b='<p>Since <b>'+rtWhen(j.start)+'</b> ('+rtSpan(j.now-j.start)+'): Station raw <b>'+rtMM(j.station_mm)+'</b> · online <b>'+rtMM(j.online_mm)+'</b></p>'+rtDays(j)+rtNotes(j)+
       '<p>To finish, weigh the gauge, enter its rain and tap Stop. The test ends at that moment.</p>'+
       '<div class="set"><input type="number" id="rtG" inputmode="decimal" step="0.1" min="0" placeholder="Gauge"> mm <button type="button" data-rt="stop">Stop and compare</button><button type="button" class="alt" data-rt="clear">'+(RT.clr?'Tap again to cancel':'Cancel test')+'</button></div>';
   }else{badge='<span class="rs">Finished</span>';
     const g=j.gauge_mm,row=(k,v)=>{if(v==null)return '<tr><td>'+k+'</td><td>–</td><td></td></tr>';const d=v-g,pc=g>0?d/g*100:null,ok=g>0?Math.abs(pc)<=10:Math.abs(d)<=0.5;
       return '<tr><td>'+k+'</td><td>'+v.toFixed(1)+'</td><td class="'+(ok?'good':'off')+'">'+(d>=0?'+':'−')+Math.abs(d).toFixed(1)+' mm'+(pc==null?'':' ('+(pc>=0?'+':'−')+Math.abs(pc).toFixed(0)+'%)')+'</td></tr>'};
-    const on=j.online_setup&&j.online_n?j.online_mm:null,c=[['Station',j.station_mm],['Tempest online',on]].filter(x=>x[1]!=null).sort((a,b)=>Math.abs(a[1]-g)-Math.abs(b[1]-g))[0];
+    const on=j.online_setup&&j.online_n?j.online_mm:null,c=[['Station raw',j.station_mm],['Tempest online',on]].filter(x=>x[1]!=null).sort((a,b)=>Math.abs(a[1]-g)-Math.abs(b[1]-g))[0];
     const cp=g>0&&c?Math.abs(c[1]-g)/g*100:null;
     b='<p><b>'+rtWhen(j.start)+'</b> to <b>'+rtWhen(j.stop)+'</b> ('+rtSpan(j.stop-j.start)+')</p>'+
-      '<table class="ctb"><tr><th>Source</th><th>mm</th><th>Vs gauge</th></tr><tr class="tot"><td>Your gauge</td><td>'+g.toFixed(1)+'</td><td></td></tr>'+row('Station',j.station_mm)+row('Tempest online',on)+'</table>'+
+      '<table class="ctb"><tr><th>Source</th><th>mm</th><th>Vs gauge</th></tr><tr class="tot"><td>Your gauge</td><td>'+g.toFixed(1)+'</td><td></td></tr>'+row('Station raw',j.station_mm)+row('Tempest online',on)+'</table>'+
       (c?'<div class="vd">'+(g>0?c[0]+' is closest, '+cp.toFixed(0)+'% '+(cp<=10?'from the gauge, within 10%.':'from the gauge. Neither is within 10%.'):'Your gauge read 0 mm.')+'</div>':'')+
       rtDays(j)+rtNotes(j)+
       '<div class="set"><input type="number" id="rtG" inputmode="decimal" step="0.1" min="0" value="'+g+'"> mm <button type="button" class="alt" data-rt="gauge">Change gauge</button><button type="button" class="alt" data-rt="clear" data-hint="Start another test; this one stays saved">New test</button><button type="button" class="alt" data-rt="del" data-id="'+j.id+'" data-hint="Delete this test">'+(RT.del===j.id?'Tap again to delete':'Delete test')+'</button></div>';
@@ -2818,7 +2822,7 @@ const NTABS=[['mine','My forecast','How accurate is my forecast? Against others,
   ['system','System','Is everything working? Connections, forecast saving, battery and settings',()=>openConn()]];
 const NKEY={forecasts:'mine',health:'system',station:'mine',settings:'system'};
 const NSUB={vs:'<span class="y">Amankenzie</span> vs Tempest vs Environment Canada',hours:'Each hour ahead, scored against your station',learn:'Learning forecast against classic',
-  best:'Which outside forecast is best here',rain:'Manual gauge vs Station and Tempest',records:'Records, week on week and rain by month',system:'Connections, battery and settings'};
+  best:'Which outside forecast is best here',rain:'Manual gauge vs Station raw and Tempest',records:'Records, week on week and rain by month',system:'Connections, battery and settings'};
 const MINE=[['vs','Against others','Your forecast against Tempest and Environment Canada, 1 to 6 hours ahead'],
   ['hours','Hour by hour','How each of the 6 hours ahead did, and the most recent forecasts'],
   ['learn','Learning test','Learning against classic: the backtest']];
@@ -3003,6 +3007,8 @@ function rainVerdict(j){
   if(j.online_n==null||(j.err&&!j.online_n))return VL('r','Today’s rain can’t be compared right now',j.err||'No online readings yet');
   const a=j.station_mm,b=j.online_mm,gap=Math.abs(a-b),ok=gap<=Math.max(0.3,Math.max(a,b)*0.05),mm=v=>v.toFixed(1)+' mm';
   const T=j.totals,all=T&&T.rows&&T.rows.length?T.rows[T.rows.length-1]:null;
+  // v1.36: with corrected rain (server v1.22) Station's rain is Tempest online's, so raw differing from online is expected, not an issue
+  if(j.rain_fix&&!j.err)return VL('g','Rain is corrected: Tempest online, minute by minute','Today: Station raw '+mm(a)+', Tempest online '+mm(b)+(all&&all.online>0?' · everything saved: raw reads ×'+(all.station/all.online).toFixed(2)+' online':'')+' · minutes not online yet use raw ÷ '+j.rain_fix.hub_factor.toFixed(2));
   const hd=a<0.05&&b<0.05?'No rain today on Station or Tempest online':ok?'Today’s rain agrees: Station '+mm(a)+', Tempest online '+mm(b):'Today’s rain differs: Station '+mm(a)+', Tempest online '+mm(b);
   return VL(ok?'g':'r',hd,all&&all.online>0?'Everything saved: Station '+mm(all.station)+' against '+mm(all.online)+' online, so Station reads ×'+(all.station/all.online).toFixed(2):'');
 }
