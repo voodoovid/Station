@@ -952,5 +952,18 @@ rep("""Temperature and Feels Like sit in two columns, best first, all time, with
   """Temperature and Feels Like sit in two columns, best first, all time, with a day-by-day table below. The Hours ahead slider above them picks which forecasts count (drag either end, or tap 1–3, 4–6, 1–6 or All, which is 1–24 h); the verdict, ranking, Why and day-by-day table all follow it, and it remembers your choice (needs Mac mini server v1.21).""")
 
 
+# v1.37 (audit): hover hints on every tap target, not only <button>: links and role="button" cards too
+rep("""document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest&&e.target.closest('button');if(!b||b===cur)return;""",
+    """document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest&&e.target.closest(HSEL);if(!b||b===cur)return;""")
+rep("""document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b===cur&&!b.contains(e.relatedTarget))hide()},true);""",
+    """document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest(HSEL);if(b&&b===cur&&!b.contains(e.relatedTarget))hide()},true);""")
+rep("""  let cur=null,tm=0;
+  const hide=()=>{clearTimeout(tm);tm=0;cur=null;tip.classList.remove('on')};""",
+    """  HINTS.ctl='Open the connection test';
+  const HSEL='button,a[href],[role="button"],[data-hint]';
+  let cur=null,tm=0;
+  const hide=()=>{clearTimeout(tm);tm=0;cur=null;tip.classList.remove('on')};""")
+
+
 open(out, "w", encoding="utf-8").write(h)
 print("built", out, ver, len(h), "bytes")
